@@ -1,2 +1,2 @@
 # NightWorldIOS
-IOS World Clock including Standby widgers
+IOS World Clock including Standby widgets
