@@ -2,24 +2,90 @@ import SwiftUI
 import WidgetKit
 import AppIntents
 
-struct WorldEntry: TimelineEntry {
-    let date: Date
+// Widget configuration remains independent of the foreground application.
+enum WidgetAppearance: String, AppEnum {
+    case automatic, red, white, amber, cyan
+
+    static var typeDisplayRepresentation: TypeDisplayRepresentation = "Colour"
+    static var caseDisplayRepresentations: [WidgetAppearance: DisplayRepresentation] = [
+        .automatic: "Automatic (07:00–19:00)", .red: "Red",
+        .white: "White", .amber: "Amber", .cyan: "Cyan"
+    ]
+
+    var mode: WidgetPaletteMode { WidgetPaletteMode(rawValue: rawValue) ?? .automatic }
 }
 
-struct WorldProvider: TimelineProvider {
-    var mapOnly = false
+enum WidgetIntensity: String, AppEnum {
+    case full, high, medium, low, minimum
 
-    func placeholder(in context: Context) -> WorldEntry { WorldEntry(date: .now) }
+    static var typeDisplayRepresentation: TypeDisplayRepresentation = "Intensity"
+    static var caseDisplayRepresentations: [WidgetIntensity: DisplayRepresentation] = [
+        .full: "100%", .high: "75%", .medium: "50%", .low: "25%", .minimum: "10%"
+    ]
 
-    func getSnapshot(in context: Context, completion: @escaping (WorldEntry) -> Void) {
-        completion(WorldEntry(date: .now))
-    }
+    var opacity: Double { (WidgetIntensityLevel(rawValue: rawValue) ?? .full).opacity }
+}
 
-    func getTimeline(in context: Context, completion: @escaping (Timeline<WorldEntry>) -> Void) {
-        // Map-only needs fewer snapshots; WidgetKit retains control of scheduling.
-        let dates = WidgetSnapshotSchedule.dates(from: .now, intervalMinutes: mapOnly ? 10 : 1,
-                                  count: mapOnly ? 36 : 120)
-        completion(Timeline(entries: dates.map { WorldEntry(date: $0) }, policy: .atEnd))
+enum WidgetCity: String, AppEnum {
+    case none, brisbane, london, newYork = "new-york", losAngeles = "los-angeles"
+    case tokyo, sydney, paris, singapore, dubai, auckland, honolulu, mumbai, capeTown = "cape-town"
+
+    static var typeDisplayRepresentation: TypeDisplayRepresentation = "City"
+    static var caseDisplayRepresentations: [WidgetCity: DisplayRepresentation] = [
+        .none: "None", .brisbane: "Brisbane", .london: "London", .newYork: "New York",
+        .losAngeles: "Los Angeles", .tokyo: "Tokyo", .sydney: "Sydney", .paris: "Paris",
+        .singapore: "Singapore", .dubai: "Dubai", .auckland: "Auckland", .honolulu: "Honolulu",
+        .mumbai: "Mumbai", .capeTown: "Cape Town"
+    ]
+}
+
+private enum WidgetPalettes {
+    // These high-contrast palettes are widget-only; the app retains its original profiles.
+    static let white = DisplayPalette(
+        ink: .white, muted: Color(white: 0.77), bright: .white,
+        nightLand: Color(white: 0.16), twilightLand: Color(white: 0.44),
+        dayLand: Color(white: 0.92), coastline: Color(white: 0.64))
+    static let red = DisplayPalette(
+        ink: Color(red: 1, green: 0.25, blue: 0.20),
+        muted: Color(red: 0.85, green: 0.20, blue: 0.16),
+        bright: Color(red: 1, green: 0.65, blue: 0.58),
+        nightLand: Color(red: 0.20, green: 0.035, blue: 0.027),
+        twilightLand: Color(red: 0.52, green: 0.10, blue: 0.08),
+        dayLand: Color(red: 0.98, green: 0.27, blue: 0.20),
+        coastline: Color(red: 0.72, green: 0.20, blue: 0.15))
+    static let amber = DisplayPalette(
+        ink: Color(red: 1, green: 0.81, blue: 0.40),
+        muted: Color(red: 0.85, green: 0.65, blue: 0.32),
+        bright: Color(red: 1, green: 0.94, blue: 0.72),
+        nightLand: Color(red: 0.20, green: 0.13, blue: 0.04),
+        twilightLand: Color(red: 0.56, green: 0.37, blue: 0.11),
+        dayLand: Color(red: 1, green: 0.79, blue: 0.33),
+        coastline: Color(red: 0.75, green: 0.52, blue: 0.20))
+    static let cyan = DisplayPalette(
+        ink: Color(red: 0.53, green: 0.96, blue: 1),
+        muted: Color(red: 0.47, green: 0.78, blue: 0.84),
+        bright: Color(red: 0.93, green: 1, blue: 1),
+        nightLand: Color(red: 0.05, green: 0.18, blue: 0.21),
+        twilightLand: Color(red: 0.11, green: 0.45, blue: 0.52),
+        dayLand: Color(red: 0.42, green: 0.91, blue: 0.97),
+        coastline: Color(red: 0.26, green: 0.69, blue: 0.76))
+
+    // In vibrant/accented rendering, use white and different opacity levels, so
+    // system tint (including StandBy Night Mode) is not fighting a dim red palette.
+    static let systemTint = DisplayPalette(
+        ink: .white, muted: Color.white.opacity(0.80), bright: .white,
+        nightLand: Color.white.opacity(0.19), twilightLand: Color.white.opacity(0.48),
+        dayLand: Color.white.opacity(0.94), coastline: Color.white.opacity(0.70))
+
+    static func resolve(_ mode: WidgetPaletteMode, date: Date,
+                        renderingMode: WidgetRenderingMode) -> DisplayPalette {
+        if renderingMode != .fullColor { return systemTint }
+        switch mode.resolved(at: date) {
+        case .automatic, .white: return white
+        case .red: return red
+        case .amber: return amber
+        case .cyan: return cyan
+        }
     }
 }
 
@@ -34,74 +100,142 @@ private func localTime(at date: Date, twelveHour: Bool = false) -> String {
 private struct WidgetCityRow: View {
     let city: City
     let date: Date
+    let palette: DisplayPalette
     var twelveHour = false
-    var fontSize: CGFloat = 10
+    var fontSize: CGFloat = 15
 
     var body: some View {
         HStack(spacing: 4) {
-            Text(city.name).lineLimit(1).minimumScaleFactor(0.7)
+            Text(city.name)
+                .font(.system(size: fontSize * 0.86, weight: .medium, design: .rounded))
+                .lineLimit(1).minimumScaleFactor(0.7)
             Spacer(minLength: 2)
             Text(city.clock(at: date, twelveHour: twelveHour))
-                .monospacedDigit().lineLimit(1).minimumScaleFactor(0.65)
+                .font(.system(size: fontSize, weight: .semibold, design: .rounded))
+                .monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
                 .layoutPriority(1)
         }
-        .font(.system(size: fontSize, weight: .medium, design: .rounded))
-        .foregroundStyle(NightPalette.ink)
+        .foregroundStyle(palette.ink)
         .accessibilityElement(children: .combine)
+    }
+}
+
+// The original combined widget retains its public kind. Existing static widgets
+// may need to be removed and re-added once to expose the new intent settings.
+struct WorldWidgetIntent: WidgetConfigurationIntent {
+    static var title: LocalizedStringResource = "World map and clocks"
+    static var description = IntentDescription("Choose colour, separate map and clock intensities, and city markers.")
+
+    @Parameter(title: "Colour", default: .automatic)
+    var appearance: WidgetAppearance
+    @Parameter(title: "Clock intensity", default: .full)
+    var clockIntensity: WidgetIntensity
+    @Parameter(title: "Map intensity", default: .full)
+    var mapIntensity: WidgetIntensity
+    @Parameter(title: "City markers", default: true)
+    var showMarkers: Bool
+}
+
+struct WorldEntry: TimelineEntry {
+    let date: Date
+    let appearance: WidgetPaletteMode
+    let clockIntensity: Double
+    let mapIntensity: Double
+    let showMarkers: Bool
+}
+
+struct WorldProvider: AppIntentTimelineProvider {
+    func placeholder(in context: Context) -> WorldEntry {
+        WorldEntry(date: .now, appearance: .automatic, clockIntensity: 1, mapIntensity: 1, showMarkers: true)
+    }
+
+    private func entry(at date: Date, configuration: WorldWidgetIntent) -> WorldEntry {
+        WorldEntry(date: date, appearance: configuration.appearance.mode,
+                   clockIntensity: configuration.clockIntensity.opacity,
+                   mapIntensity: configuration.mapIntensity.opacity,
+                   showMarkers: configuration.showMarkers)
+    }
+
+    func snapshot(for configuration: WorldWidgetIntent, in context: Context) async -> WorldEntry {
+        entry(at: .now, configuration: configuration)
+    }
+
+    func timeline(for configuration: WorldWidgetIntent, in context: Context) async -> Timeline<WorldEntry> {
+        let dates = WidgetSnapshotSchedule.dates(from: .now, intervalMinutes: 1, count: 120)
+        return Timeline(entries: dates.map { entry(at: $0, configuration: configuration) }, policy: .atEnd)
     }
 }
 
 struct WorldWidgetView: View {
     let entry: WorldEntry
     @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetRenderingMode) private var renderingMode
+
+    private var palette: DisplayPalette {
+        WidgetPalettes.resolve(entry.appearance, date: entry.date, renderingMode: renderingMode)
+    }
 
     var body: some View {
-        Group {
+        GeometryReader { geometry in
+            let height = geometry.size.height
             if family == .systemMedium {
                 HStack(spacing: 10) {
-                    VStack(alignment: .leading, spacing: 5) {
-                        header
-                        ForEach(Array(City.defaults.dropFirst())) { city in
-                            WidgetCityRow(city: city, date: entry.date, fontSize: 12)
-                        }
+                    VStack(alignment: .leading, spacing: 6) {
+                        header(size: min(29, max(19, height * 0.23)))
+                        cityRows(size: min(16, max(11, height * 0.12)))
                     }
+                    .opacity(entry.clockIntensity)
                     .frame(maxWidth: .infinity)
-                    WorldMapView(date: entry.date, cities: City.defaults, compact: true)
-                        .frame(maxWidth: .infinity)
+                    map.frame(maxWidth: .infinity)
                 }
+                .frame(maxHeight: .infinity)
             } else {
-                VStack(alignment: .leading, spacing: 3) {
-                    header
-                    WorldMapView(date: entry.date, cities: City.defaults, compact: true)
-                    ForEach(Array(City.defaults.dropFirst())) { city in
-                        WidgetCityRow(city: city, date: entry.date)
-                    }
+                VStack(alignment: .leading, spacing: 2) {
+                    header(size: min(26, max(17, height * 0.18)))
+                        .opacity(entry.clockIntensity)
+                    map.frame(maxWidth: .infinity, maxHeight: height * 0.48)
+                    cityRows(size: min(13, max(9, height * 0.088)))
+                        .opacity(entry.clockIntensity)
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
         .padding(8)
         .containerBackground(for: .widget) { Color.black }
     }
 
-    private var header: some View {
+    private var map: some View {
+        WorldMapView(date: entry.date, cities: City.defaults, compact: true,
+                     palette: palette, showMarkers: entry.showMarkers,
+                     highContrast: true, transparentBackground: true)
+            .opacity(entry.mapIntensity)
+    }
+
+    private func header(size: CGFloat) -> some View {
         HStack(alignment: .firstTextBaseline) {
-            Text("WORLD")
-                .font(.system(size: 9, weight: .semibold, design: .rounded))
-                .tracking(1.6)
-                .foregroundStyle(NightPalette.muted)
+            Text("World").font(.system(size: 10, weight: .medium, design: .rounded))
+                .foregroundStyle(palette.muted)
             Spacer(minLength: 2)
             Text(localTime(at: entry.date))
-                .font(.system(size: 23, weight: .light, design: .rounded))
+                .font(.system(size: size, weight: .semibold, design: .rounded))
                 .monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
-                .foregroundStyle(NightPalette.ink)
+                .foregroundStyle(palette.ink)
+        }
+    }
+
+    private func cityRows(size: CGFloat) -> some View {
+        VStack(spacing: 2) {
+            ForEach(Array(City.defaults.dropFirst())) { city in
+                WidgetCityRow(city: city, date: entry.date, palette: palette, fontSize: size)
+            }
         }
     }
 }
 
 struct NightWorldWidget: Widget {
     var body: some WidgetConfiguration {
-        // Preserve the original widget kind for existing installations.
-        StaticConfiguration(kind: "NightWorld.WorldMap", provider: WorldProvider()) { entry in
+        AppIntentConfiguration(kind: "NightWorld.WorldMap", intent: WorldWidgetIntent.self,
+                               provider: WorldProvider()) { entry in
             WorldWidgetView(entry: entry)
         }
         .configurationDisplayName("NightWorld Map")
@@ -111,63 +245,118 @@ struct NightWorldWidget: Widget {
     }
 }
 
+struct DaylightWidgetIntent: WidgetConfigurationIntent {
+    static var title: LocalizedStringResource = "Daylight map"
+    static var description = IntentDescription("Choose the map colour, intensity and optional city markers.")
+
+    @Parameter(title: "Colour", default: .automatic)
+    var appearance: WidgetAppearance
+    @Parameter(title: "Map intensity", default: .full)
+    var intensity: WidgetIntensity
+    @Parameter(title: "City markers", default: false)
+    var showMarkers: Bool
+    @Parameter(title: "Marker 1", default: .brisbane)
+    var firstCity: WidgetCity
+    @Parameter(title: "Marker 2", default: .london)
+    var secondCity: WidgetCity
+    @Parameter(title: "Marker 3", default: .newYork)
+    var thirdCity: WidgetCity
+    @Parameter(title: "Marker 4", default: .losAngeles)
+    var fourthCity: WidgetCity
+    @Parameter(title: "Legend", default: true)
+    var showLegend: Bool
+
+    var markers: [City] {
+        guard showMarkers else { return [] }
+        return City.widgetSelection(ids: [firstCity.rawValue, secondCity.rawValue,
+                                          thirdCity.rawValue, fourthCity.rawValue])
+    }
+}
+
+struct DaylightEntry: TimelineEntry {
+    let date: Date
+    let appearance: WidgetPaletteMode
+    let intensity: Double
+    let markers: [City]
+    let showLegend: Bool
+}
+
+struct DaylightProvider: AppIntentTimelineProvider {
+    func placeholder(in context: Context) -> DaylightEntry {
+        DaylightEntry(date: .now, appearance: .automatic, intensity: 1, markers: [], showLegend: true)
+    }
+
+    private func entry(at date: Date, configuration: DaylightWidgetIntent) -> DaylightEntry {
+        DaylightEntry(date: date, appearance: configuration.appearance.mode,
+                      intensity: configuration.intensity.opacity,
+                      markers: configuration.markers, showLegend: configuration.showLegend)
+    }
+
+    func snapshot(for configuration: DaylightWidgetIntent, in context: Context) async -> DaylightEntry {
+        entry(at: .now, configuration: configuration)
+    }
+
+    func timeline(for configuration: DaylightWidgetIntent, in context: Context) async -> Timeline<DaylightEntry> {
+        let dates = WidgetSnapshotSchedule.dates(from: .now, intervalMinutes: 10, count: 36)
+        return Timeline(entries: dates.map { entry(at: $0, configuration: configuration) }, policy: .atEnd)
+    }
+}
+
 struct DaylightWidgetView: View {
-    let entry: WorldEntry
+    let entry: DaylightEntry
+    @Environment(\.widgetRenderingMode) private var renderingMode
+
+    private var palette: DisplayPalette {
+        WidgetPalettes.resolve(entry.appearance, date: entry.date, renderingMode: renderingMode)
+    }
 
     var body: some View {
-        VStack(spacing: 5) {
+        VStack(spacing: 7) {
             Spacer(minLength: 0)
-            WorldMapView(date: entry.date, cities: [], compact: true,
-                         palette: .night, showMarkers: false)
-            HStack(spacing: 7) {
-                key("Day", color: DisplayPalette.night.dayLand)
-                key("Twilight", color: DisplayPalette.night.twilightLand)
-                key("Night", color: DisplayPalette.night.nightLand)
+            WorldMapView(date: entry.date, cities: entry.markers, compact: true,
+                         palette: palette, showMarkers: !entry.markers.isEmpty,
+                         highContrast: true, transparentBackground: true)
+            if entry.showLegend {
+                HStack(spacing: 8) {
+                    key("Day", color: palette.dayLand)
+                    key("Twilight", color: palette.twilightLand)
+                    key("Night", color: palette.nightLand)
+                }
             }
             Spacer(minLength: 0)
         }
-        .padding(8)
+        .padding(7)
+        .opacity(entry.intensity)
         .containerBackground(for: .widget) { Color.black }
     }
 
     private func key(_ title: String, color: Color) -> some View {
-        HStack(spacing: 2) {
-            Circle().fill(color).frame(width: 5, height: 5)
-            Text(title).font(.system(size: 9))
-                .foregroundStyle(NightPalette.ink).lineLimit(1).minimumScaleFactor(0.7)
+        HStack(spacing: 3) {
+            RoundedRectangle(cornerRadius: 1).fill(color).frame(width: 8, height: 6)
+            Text(title).font(.system(size: 10, weight: .medium))
+                .foregroundStyle(palette.ink).lineLimit(1).minimumScaleFactor(0.7)
         }
     }
 }
 
 struct NightWorldDaylightWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "NightWorld.Daylight", provider: WorldProvider(mapOnly: true)) { entry in
+        AppIntentConfiguration(kind: "NightWorld.Daylight", intent: DaylightWidgetIntent.self,
+                               provider: DaylightProvider()) { entry in
             DaylightWidgetView(entry: entry)
         }
         .configurationDisplayName("NightWorld Daylight")
-        .description("An offline map of daylight, civil twilight and night, without clocks.")
+        .description("Offline daylight, twilight and night with optional city markers.")
         .supportedFamilies([.systemSmall, .systemMedium])
         .contentMarginsDisabled()
     }
 }
 
-// Widget preferences are independent of the app; no App Groups entitlement required.
-enum WidgetCity: String, AppEnum {
-    case none, brisbane, london, newYork = "new-york", losAngeles = "los-angeles"
-    case tokyo, sydney, paris, singapore, dubai, auckland, honolulu, mumbai, capeTown = "cape-town"
-
-    static var typeDisplayRepresentation: TypeDisplayRepresentation = "City"
-    static var caseDisplayRepresentations: [WidgetCity: DisplayRepresentation] = [
-        .none: "None", .brisbane: "Brisbane", .london: "London", .newYork: "New York",
-        .losAngeles: "Los Angeles", .tokyo: "Tokyo", .sydney: "Sydney", .paris: "Paris",
-        .singapore: "Singapore", .dubai: "Dubai", .auckland: "Auckland", .honolulu: "Honolulu",
-        .mumbai: "Mumbai", .capeTown: "Cape Town"
-    ]
-}
-
+// Preserve the v0.3 intent type, city parameters and clock-format parameter,
+// adding only optional/defaulted appearance choices.
 struct ClockWidgetIntent: WidgetConfigurationIntent {
     static var title: LocalizedStringResource = "World clocks"
-    static var description = IntentDescription("Choose up to three cities and a clock format.")
+    static var description = IntentDescription("Choose up to three cities, time format, colour and intensity.")
 
     @Parameter(title: "First city", default: .london)
     var firstCity: WidgetCity
@@ -177,6 +366,10 @@ struct ClockWidgetIntent: WidgetConfigurationIntent {
     var thirdCity: WidgetCity
     @Parameter(title: "12-hour time", default: false)
     var twelveHour: Bool
+    @Parameter(title: "Colour", default: .automatic)
+    var appearance: WidgetAppearance
+    @Parameter(title: "Clock intensity", default: .full)
+    var intensity: WidgetIntensity
 
     var cities: [City] {
         City.widgetSelection(ids: [firstCity.rawValue, secondCity.rawValue, thirdCity.rawValue])
@@ -187,64 +380,85 @@ struct ClockEntry: TimelineEntry {
     let date: Date
     let cities: [City]
     let twelveHour: Bool
+    let appearance: WidgetPaletteMode
+    let intensity: Double
 }
 
 struct ClockProvider: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> ClockEntry {
-        ClockEntry(date: .now, cities: Array(City.defaults.dropFirst()), twelveHour: false)
+        ClockEntry(date: .now, cities: Array(City.defaults.dropFirst()), twelveHour: false,
+                   appearance: .automatic, intensity: 1)
+    }
+
+    private func entry(at date: Date, configuration: ClockWidgetIntent) -> ClockEntry {
+        ClockEntry(date: date, cities: configuration.cities, twelveHour: configuration.twelveHour,
+                   appearance: configuration.appearance.mode, intensity: configuration.intensity.opacity)
     }
 
     func snapshot(for configuration: ClockWidgetIntent, in context: Context) async -> ClockEntry {
-        ClockEntry(date: .now, cities: configuration.cities, twelveHour: configuration.twelveHour)
+        entry(at: .now, configuration: configuration)
     }
 
     func timeline(for configuration: ClockWidgetIntent, in context: Context) async -> Timeline<ClockEntry> {
-        let cities = configuration.cities
-        let entries = WidgetSnapshotSchedule.dates(from: .now, intervalMinutes: 1, count: 120).map {
-            ClockEntry(date: $0, cities: cities, twelveHour: configuration.twelveHour)
-        }
-        return Timeline(entries: entries, policy: .atEnd)
+        let dates = WidgetSnapshotSchedule.dates(from: .now, intervalMinutes: 1, count: 120)
+        return Timeline(entries: dates.map { entry(at: $0, configuration: configuration) }, policy: .atEnd)
     }
 }
 
 struct ClockWidgetView: View {
     let entry: ClockEntry
     @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetRenderingMode) private var renderingMode
+
+    private var palette: DisplayPalette {
+        WidgetPalettes.resolve(entry.appearance, date: entry.date, renderingMode: renderingMode)
+    }
 
     var body: some View {
-        Group {
+        GeometryReader { geometry in
+            let height = geometry.size.height
             if family == .systemMedium {
                 HStack(spacing: 13) {
-                    localClock
-                    rows
+                    localClock(size: min(48, max(32, height * 0.35)))
+                    if !entry.cities.isEmpty {
+                        rows(size: min(19, max(14, height * 0.15)))
+                    }
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                VStack(alignment: .leading, spacing: 8) {
-                    localClock
-                    rows
+                VStack(alignment: .leading, spacing: 4) {
+                    localClock(size: min(44, max(28, height * 0.30)))
+                    if !entry.cities.isEmpty {
+                        Spacer(minLength: 1)
+                        rows(size: min(17, max(12, height * 0.113)))
+                    }
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity,
+                       alignment: entry.cities.isEmpty ? .center : .topLeading)
             }
         }
-        .padding(12)
+        .padding(9)
+        .opacity(entry.intensity)
         .containerBackground(for: .widget) { Color.black }
     }
 
-    private var localClock: some View {
+    private func localClock(size: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 1) {
             Text("Local").font(.system(size: 11, weight: .medium))
-                .foregroundStyle(NightPalette.muted)
+                .foregroundStyle(palette.muted)
             Text(localTime(at: entry.date, twelveHour: entry.twelveHour))
-                .font(.system(size: 36, weight: .medium, design: .rounded))
-                .monospacedDigit().lineLimit(1).minimumScaleFactor(0.5)
-                .foregroundStyle(NightPalette.ink)
+                .font(.system(size: size, weight: .semibold, design: .rounded))
+                .monospacedDigit().lineLimit(1).minimumScaleFactor(0.48)
+                .foregroundStyle(palette.ink)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private var rows: some View {
-        VStack(spacing: 4) {
+    private func rows(size: CGFloat) -> some View {
+        VStack(spacing: 3) {
             ForEach(entry.cities) { city in
-                WidgetCityRow(city: city, date: entry.date, twelveHour: entry.twelveHour, fontSize: 14)
+                WidgetCityRow(city: city, date: entry.date, palette: palette,
+                              twelveHour: entry.twelveHour, fontSize: size)
             }
         }
         .frame(maxWidth: .infinity)

@@ -59,6 +59,10 @@ struct WorldMapView: View {
     var palette: DisplayPalette = NightPalette.map
     var showMarkers = true
     var showCoastlines = true
+    // Widgets can opt into stronger coastal strokes, ocean contrast and marker halos.
+    // The foreground app keeps its existing rendering.
+    var highContrast = false
+    var transparentBackground = false
 
     var body: some View {
         Canvas { context, size in
@@ -102,12 +106,12 @@ struct WorldMapView: View {
 
             let day = lightMask(threshold: 0)
             let dusk = twilight ? lightMask(threshold: -6) : day
-            context.fill(Path(bounds), with: .color(.black))
+            if !transparentBackground { context.fill(Path(bounds), with: .color(.black)) }
             // Subtle ocean tint distinguishes the sunlit hemisphere even over water.
             if twilight {
-                context.fill(dusk, with: .color(palette.twilightLand.opacity(0.12)))
+                context.fill(dusk, with: .color(palette.twilightLand.opacity(highContrast ? 0.22 : 0.12)))
             }
-            context.fill(day, with: .color(palette.dayLand.opacity(0.12)))
+            context.fill(day, with: .color(palette.dayLand.opacity(highContrast ? 0.25 : 0.12)))
             var grid = Path()
             for lon in stride(from: -150.0, through: 150, by: 30) {
                 grid.move(to: point(lon, -90)); grid.addLine(to: point(lon, 90))
@@ -122,12 +126,18 @@ struct WorldMapView: View {
             if twilight { land.fill(dusk, with: .color(palette.twilightLand)) }
             land.fill(day, with: .color(palette.dayLand))
             if showCoastlines {
-                context.stroke(outline, with: .color(palette.coastline), lineWidth: compact ? stroke : max(0.65, stroke))
+                context.stroke(outline, with: .color(palette.coastline), lineWidth: highContrast ? max(0.7, stroke) : (compact ? stroke : max(0.65, stroke)))
             }
 
             for city in (showMarkers ? cities : []) {
                 let p = point(city.longitude, city.latitude)
-                let r: CGFloat = compact ? 1.6 : 3.2
+                let r: CGFloat = compact ? (highContrast ? 2.15 : 1.6) : 3.2
+                if highContrast {
+                    let halo = r + 0.85
+                    context.fill(Path(ellipseIn: CGRect(x: p.x-halo, y: p.y-halo,
+                                                         width: halo*2, height: halo*2)),
+                                 with: .color(.black.opacity(0.9)))
+                }
                 context.fill(Path(ellipseIn: CGRect(x: p.x-r, y: p.y-r, width: 2*r, height: 2*r)),
                              with: .color(palette.bright))
                 if !compact {

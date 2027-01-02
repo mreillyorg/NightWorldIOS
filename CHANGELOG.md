@@ -1,4 +1,14 @@
 # Changelog
+## 0.4.0 — 2027-01-02
+- Improve StandBy and Home Screen daylight readability with higher-contrast map colours, stronger coastlines/ocean tint and heavier, size-aware clock typography.
+- Add Automatic, Red, White, Amber and Cyan colour options to all three widgets. Automatic uses local 07:00–19:00 white and red otherwise.
+- Support system-tinted widget styles with neutral, distinguishable opacity levels.
+- Add per-widget intensity controls, with independent map and clock intensities in the combined widget.
+- Add configurable city marker selection and legend option in Daylight.
+- Retain all three widget kinds and the existing Clocks city/time-format intent fields. Map and Daylight now use App Intent configuration; existing static widgets may need to be re-added.
+- Preserve local signing configuration, .gitignore, foreground profiles and offline solar/map data.
+- Add widget profile and marker selection tests; bump version/build to 0.4.0 / 4.
+
 ## 0.3.0 — 2027-01-02
 - Move team and bundle ID configuration to optional Git-ignored local xcconfig; include a safe helper to migrate existing Xcode signing settings.
 - Preserve the supplied Xcode/Swift .gitignore and append local signing and Python cache rules.

@@ -276,9 +276,9 @@ struct BedsideClockView: View {
                     }
                 }
                 Section {
-                    Text("StandBy offers NightWorld Map, Daylight and Clocks. Edit the Clocks widget directly to choose its cities and time format. These settings apply only to the foreground app.")
+                    Text("StandBy offers NightWorld Map, Daylight and Clocks. Edit each widget directly for its colour and intensity. Daylight supports optional city markers; Clocks supports city and time format choices. These settings apply only to the foreground app.")
                         .font(.footnote)
-                    Text("NightWorld v0.3.0").font(.footnote).foregroundStyle(.secondary)
+                    Text("NightWorld v0.4.0").font(.footnote).foregroundStyle(.secondary)
                 }
             }
             .navigationTitle("NightWorld")

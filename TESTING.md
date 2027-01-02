@@ -1,9 +1,9 @@
-# NightWorld v0.3 acceptance checklist
+# NightWorld v0.4 acceptance checklist
 
 The boxes below are for local testing, not completed test results.
 
 ## Mac
-- [ ] Before overwriting the working project, import its signing configuration with Tools/setup_signing.py. Check that the local file contains the prior team, app ID and exact widget suffix.
+- [ ] If upgrading from before v0.3, import the signing configuration with Tools/setup_signing.py before overwriting. If upgrading from v0.3, preserve the existing local signing file. Check that the local file contains the prior team, app ID and exact widget suffix.
 - [ ] Check the generated project with local config missing (simulator), present (device), and with a custom suffix. Check both configurations' resolved settings with Xcode.
 - [ ] Check `git check-ignore Config/Signing.xcconfig` succeeds; the example and shared config remain tracked. Run `python3 -B -m unittest discover -s Tools -p 'test_*.py'`.
 - [ ] Regenerate the Xcode project with the local config present; verify its bytes are unchanged.
@@ -31,6 +31,13 @@ The boxes below are for local testing, not completed test results.
 - [ ] Edit Clocks and select three cities, 12-hour mode, None, and duplicate cities. Verify deduplication and per-widget settings persist after locking/rebooting.
 - [ ] Try all widgets on the Home Screen in both small and medium sizes. Check clipping, time and legend readability.
 - [ ] Verify changes to foreground app settings do not silently modify independently configured widgets.
+- [ ] For existing v0.3 Map/Daylight widgets, check Edit Widget appears; remove and re-add if necessary. Confirm Clocks retains prior city/time-format choices or reselect if reset.
+- [ ] Configure each colour in full-colour rendering. Compare White/100% with the old red appearance in daylight.
+- [ ] Try all five intensity settings. Confirm clock/map sliders in the combined widget only affect their intended area, and that changing one widget does not modify another.
+- [ ] Toggle system Home Screen tint and StandBy Night Mode; verify the neutral system-tinted style does not erase map shading or make city text unreadable.
+- [ ] Enable map markers, select four cities, None and duplicates. Test visible halo against illuminated land and nighttime land. Hide/show legend.
+- [ ] Check very long names and 12-hour time on small and medium widgets. No text or legend should be clipped.
+- [ ] Observe Automatic around 07:00 and 19:00 local time, noting possible WidgetKit delays; do not assume system Night Mode and the local schedule coincide.
 - [ ] Observe time and solar changes over at least 15 minutes. Note if timeline entries lag or freeze, especially after locking/unlocking.
 - [ ] Compare actual local and remote times, including London and LA DST.
 - [ ] Check legibility at different display brightness settings and after switching back to the foreground app.

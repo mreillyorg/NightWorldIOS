@@ -77,7 +77,7 @@ def configs(name, common):
     return add(name+'configs','XCConfigurationList',buildConfigurations=refs,defaultConfigurationIsVisible=0,defaultConfigurationName='Release')
 
 project_configs = configs('project',dict(SDKROOT='iphoneos',IPHONEOS_DEPLOYMENT_TARGET='17.0',SWIFT_VERSION='5.0',CLANG_ENABLE_MODULES='YES',SWIFT_EMIT_LOC_STRINGS='YES',SUPPORTED_PLATFORMS='iphoneos iphonesimulator',TARGETED_DEVICE_FAMILY='1'))
-shared = dict(MARKETING_VERSION='0.3.0',CURRENT_PROJECT_VERSION='3',PRODUCT_NAME='$(TARGET_NAME)',ENABLE_PREVIEWS='YES')
+shared = dict(MARKETING_VERSION='0.4.0',CURRENT_PROJECT_VERSION='4',PRODUCT_NAME='$(TARGET_NAME)',ENABLE_PREVIEWS='YES')
 app_configs = configs('app',dict(shared,PRODUCT_BUNDLE_IDENTIFIER='$(NIGHTWORLD_BUNDLE_ID)',
     GENERATE_INFOPLIST_FILE='YES',INFOPLIST_KEY_CFBundleDisplayName='NightWorld',
     INFOPLIST_KEY_LSRequiresIPhoneOS='YES',INFOPLIST_KEY_UIApplicationSceneManifest_Generation='YES',

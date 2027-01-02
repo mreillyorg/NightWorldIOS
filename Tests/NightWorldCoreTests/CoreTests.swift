@@ -113,4 +113,30 @@ final class CoreTests: XCTestCase {
                        ["london", "new-york"])
         XCTAssertTrue(City.widgetSelection(ids: ["none"]).isEmpty)
     }
+
+    func testWidgetAutomaticPaletteUsesLocalTime() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Australia/Brisbane")!
+        let morning = date("2027-01-01T21:00:00Z")
+        let evening = date("2027-01-02T09:00:00Z")
+        XCTAssertEqual(WidgetPaletteMode.automatic.resolved(at: morning, calendar: calendar), .white)
+        XCTAssertEqual(WidgetPaletteMode.automatic.resolved(at: morning.addingTimeInterval(-1), calendar: calendar), .red)
+        XCTAssertEqual(WidgetPaletteMode.automatic.resolved(at: evening, calendar: calendar), .red)
+        XCTAssertEqual(WidgetPaletteMode.automatic.resolved(at: evening.addingTimeInterval(-1), calendar: calendar), .white)
+        for choice in [WidgetPaletteMode.red, .white, .amber, .cyan] {
+            XCTAssertEqual(choice.resolved(at: morning, calendar: calendar), choice)
+            XCTAssertEqual(choice.resolved(at: evening, calendar: calendar), choice)
+        }
+    }
+
+    func testWidgetIntensityLevels() {
+        XCTAssertEqual(WidgetIntensityLevel.allCases.map(\.opacity), [1, 0.75, 0.5, 0.25, 0.1])
+    }
+
+    func testWidgetMarkerSelectionSupportsFourCities() {
+        let markers = City.widgetSelection(ids: ["brisbane", "london", "new-york", "los-angeles"])
+        XCTAssertEqual(markers.map(\.id), ["brisbane", "london", "new-york", "los-angeles"])
+        XCTAssertEqual(City.widgetSelection(ids: ["brisbane", "brisbane", "none", "tokyo"]).map(\.id),
+                       ["brisbane", "tokyo"])
+    }
 }

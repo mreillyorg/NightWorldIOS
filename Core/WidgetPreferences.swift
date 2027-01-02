@@ -22,3 +22,30 @@ public extension City {
         }
     }
 }
+
+/// Widget modes are intentionally separate from foreground app settings.
+public enum WidgetPaletteMode: String, CaseIterable, Sendable {
+    case automatic, red, white, amber, cyan
+
+    /// Automatic uses device local time: white from 07:00 up to 19:00, red otherwise.
+    /// WidgetKit may render snapshots later than requested.
+    public func resolved(at date: Date, calendar: Calendar = .current) -> WidgetPaletteMode {
+        guard self == .automatic else { return self }
+        let hour = calendar.component(.hour, from: date)
+        return (7..<19).contains(hour) ? .white : .red
+    }
+}
+
+public enum WidgetIntensityLevel: String, CaseIterable, Sendable {
+    case full, high, medium, low, minimum
+
+    public var opacity: Double {
+        switch self {
+        case .full: return 1
+        case .high: return 0.75
+        case .medium: return 0.5
+        case .low: return 0.25
+        case .minimum: return 0.1
+        }
+    }
+}

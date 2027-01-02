@@ -102,13 +102,24 @@ for mode in ('Debug', 'Release'):
         widget_id = resolve(widget_configs[mode]['buildSettings']['PRODUCT_BUNDLE_IDENTIFIER'])
         assert widget_id == app_id + suffix
     for config in (app_configs[mode], widget_configs[mode]):
-        assert config['buildSettings']['MARKETING_VERSION'] == '0.3.0'
-        assert config['buildSettings']['CURRENT_PROJECT_VERSION'] == '3'
+        assert config['buildSettings']['MARKETING_VERSION'] == '0.4.0'
+        assert config['buildSettings']['CURRENT_PROJECT_VERSION'] == '4'
 widget_text = (ROOT/'Widgets/NightWorldWidget.swift').read_text()
 assert '@main\nstruct NightWorldWidgets: WidgetBundle' in widget_text
 for kind in ['NightWorld.WorldMap','NightWorld.Daylight','NightWorld.Clocks']:
-    assert f'kind: "{kind}"' in widget_text
-print('PASS v0.3 source membership, widget kinds, optional signing config, identifier suffix and versions')
+    assert f'AppIntentConfiguration(kind: "{kind}"' in widget_text
+for provider, intent in [('WorldProvider','WorldWidgetIntent'), ('DaylightProvider','DaylightWidgetIntent'),
+                         ('ClockProvider','ClockWidgetIntent')]:
+    assert f'struct {provider}: AppIntentTimelineProvider' in widget_text
+    assert f'struct {intent}: WidgetConfigurationIntent' in widget_text
+assert widget_text.count('@Environment(\\.widgetRenderingMode)') == 3
+assert widget_text.count('@Parameter(title: "Colour", default: .automatic)') == 3
+assert 'case automatic, red, white, amber, cyan' in widget_text
+assert 'case full, high, medium, low, minimum' in widget_text
+assert 'var fourthCity: WidgetCity' in widget_text
+assert 'if renderingMode != .fullColor { return systemTint }' in widget_text
+assert 'highContrast: true, transparentBackground: true' in widget_text
+print('PASS v0.4 project structure, widget kinds/intents, rendering configuration, signing config and version')
 scheme = ET.parse(ROOT/'NightWorld.xcodeproj/xcshareddata/xcschemes/NightWorld.xcscheme')
 assert all(e.attrib['BlueprintIdentifier'] in root['targets'] for e in scheme.iter('BuildableReference'))
 with (ROOT/'Widgets/Info.plist').open('rb') as f:
