@@ -1,10 +1,10 @@
-# NightWorld v0.4.0
+# NightWorld v0.4.1
 An offline, red-on-black world daylight clock for iPhone, inspired by the *function* of a bedside world map clock. An original interface, with no Apple artwork or private APIs.
 
 ## What is included
 - Native SwiftUI bedside app: rotate to landscape for a wide equirectangular world map. Choose clocks on the left, on the right, or a map-only layout. Also supports portrait.
 - Live solar illumination (geometric daylight, optional civil twilight, darkness beyond civil twilight), calculated locally every five seconds while foregrounded. Night is dark red; brighter red denotes daylight. Tiny dots mark selected cities. A brighter red clock and clearer coastline outlines improve bedside readability. The original solar calculation and map data are unchanged.
-- Local 24-hour or 12-hour time, up to four of 13 offline cities, local date and relative day offsets, timezones and DST via Foundation. Defaults: Brisbane, London, New York, Los Angeles.
+- Local 24-hour or 12-hour time, up to four of 20 offline cities, local date and relative day offsets, timezones and DST via Foundation. Defaults: Brisbane, London, New York, Los Angeles.
 - Independent map and clock intensity settings for the red night and cool-colour daylight profiles, optional scheduled switching (default 07:00–19:00 daylight), configurable coastline outlines, markers, legend and small periodic pixel shifting. Intensity changes rendered content, not hardware brightness. Existing v0.1 saved city, time format, twilight, keep-awake and intensity preferences are retained when upgrading the same installed bundle ID; the old intensity is used for both night sliders unless already configured.
 - Three high-contrast widgets: combined map and world clocks, Daylight map with optional city markers, and Clocks (up to three cities with 12/24-hour time). Each supports small and medium Home Screen sizes, per-widget colour and intensity settings, and system-tinted rendering for StandBy. All widgets use App Intents for configuration without App Groups.
 - Both targets use an identical bundled public-domain Natural Earth map. No runtime dependencies, web calls, paid entitlements, location permission or accounts. App and widget use separate standard sandboxes.
@@ -26,7 +26,7 @@ Xcode reads the tracked `Config/Build.xcconfig` for both project configurations.
 
 **Do this before overwriting the working Xcode project**, and keep a backup or Git commit.
 
-1. Unzip v0.4.0 into a separate folder. Open Terminal in the newly extracted NightWorld folder.
+1. Unzip v0.4.1 into a separate folder. Open Terminal in the newly extracted NightWorld folder.
 2. Run the following command, replacing the path with the location of your existing, successfully signed project:
 
 ```bash
@@ -62,12 +62,22 @@ The ZIP never includes `Config/Signing.xcconfig`. The project generator does not
 
 ## Upgrade from v0.3.0
 
-If your v0.3 checkout is already signed using `Config/Signing.xcconfig`, no migration is necessary. Back up or commit your working tree, extract v0.4, copy the new tracked files over the existing project (including the new generated Xcode project and hidden files), and **keep the existing local Signing.xcconfig and .git directory**. This release does not contain a local signing file. Do not delete destination-only files. Open the same app scheme and run on your iPhone. Leave the installed v0.3 app in place if you want to retain preferences.
+If your v0.3 checkout is already signed using `Config/Signing.xcconfig`, no migration is necessary. Back up or commit your working tree, extract v0.4.1, copy the new tracked files over the existing project (including the new generated Xcode project and hidden files), and **keep the existing local Signing.xcconfig and .git directory**. This release does not contain a local signing file. Do not delete destination-only files. Open the same app scheme and run on your iPhone. Leave the installed v0.3 app in place if you want to retain preferences.
 
 The three widget kinds have not changed. The original combined and Daylight widgets now use App Intent configuration rather than static configuration; iOS may require you to remove and re-add those widgets once to get Edit Widget options. The Clocks widget retains its original intent and city/time format fields, with new colour and intensity defaults. Verify prior choices after updating; reselect them if iOS resets the configuration.
 
 ## Use the app
 Open NightWorld, rotate the iPhone to landscape (turn off rotation lock), and place it on a charger if desired. Tap the gear for settings. Red night is the default, so upgrades don't unexpectedly turn bright blue during the day. Pick **Daylight** to preview the cool-colour palette, or **Automatic** to switch at your chosen local hours (including schedules spanning midnight). Adjust the four sliders independently from 10% to 100%. The map settings toggle civil twilight, city dots, coastlines and legend without changing the solar mathematics. In Landscape layout select clocks left, clocks right or map only; portrait remains unchanged. The gear remains available in every layout. When enabled, the foreground content moves in a bounded three-point pattern every five minutes; this is a small mitigation, not protection from OLED wear. Keep screen awake only applies while the app is active; this is not a lock-screen replacement. The app cannot turn on StandBy by itself. Turn off Keep screen awake if you want normal auto-lock. Long-duration display may consume power or cause OLED wear; lower display intensity and avoid unnecessary continuous use.
+
+## City catalogue (v0.4.1)
+
+Select up to four cities in the foreground app's alphabetically sorted settings list. The Clocks widget's three city selections and Daylight's four marker selections also include every city below. Paris and Singapore were already supported; they are retained without duplication.
+
+Auckland, Athens, Brisbane, Cape Town, Chicago, Denver, Dubai, Honolulu, London, Los Angeles, Melbourne, Miami, Mumbai, New York, Paris, Rome, San Diego, Singapore, Sydney and Tokyo.
+
+Cities use approximate city-centre coordinates and the platform's IANA time-zone data. Melbourne, Athens, Rome, Paris and the USA selections apply their respective daylight saving transitions. Brisbane and Singapore do not observe DST. Existing city IDs, defaults and preferences remain unchanged. The fixed combined Map widget continues to display its original default cities.
+
+**Updating from v0.4.0:** use the same checkout and retain the local `Config/Signing.xcconfig` file. The three widget kinds and existing intent parameter IDs remain the same. If iOS temporarily shows an older city list, edit or re-add the widget after running the updated app.
 
 ## StandBy and Home Screen widgets
 
@@ -111,7 +121,7 @@ xcodebuild -project NightWorld.xcodeproj -scheme NightWorld \
   -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
 ```
 
-The XCTest cases cover equinox/solstice declination, subsolar and antipodal altitude, antimeridian splitting, polar day/night, interval/altitude agreement, timezones and relative dates, automatic profile schedules, bounded pixel shifting, widget snapshot alignment, widget city selection, widget palette transitions and intensity levels. Open `Package.swift` separately in Xcode to use the Swift package test scheme. The app project scheme is for building and running the app and embedded widget.
+The XCTest cases cover equinox/solstice declination, subsolar and antipodal altitude, antimeridian splitting, polar day/night, interval/altitude agreement, timezones and relative dates, automatic profile schedules, bounded pixel shifting, widget snapshot alignment, widget city selection, widget palette transitions, intensity levels, and the expanded city catalogue with seasonal time zone offsets. Open `Package.swift` separately in Xcode to use the Swift package test scheme. The app project scheme is for building and running the app and embedded widget.
 For actual device acceptance, see [TESTING.md](TESTING.md).
 
 ## Solar and map details
@@ -122,13 +132,13 @@ The archive is a clean Git-ready working tree (not an initialized repository). N
 ```bash
 git init -b main
 git add .
-git commit -m "NightWorld v0.4.0"
-git tag -a v0.4.0 -m "NightWorld v0.4.0"
+git commit -m "NightWorld v0.4.1"
+git tag -a v0.4.1 -m "NightWorld v0.4.1"
 ```
 No license has been selected for the original code; choose one if publishing the project. Natural Earth data remains public domain. The optional `Tools/generate_project.py` regenerates the project and shared scheme without external dependencies; running it overwrites project-file edits, but leaves the ignored local signing configuration alone. Your supplied .gitignore is preserved with local signing and Python cache exclusions appended.
 
 ## Validation status
-v0.3 ran successfully and its widgets appeared in StandBy on your iPhone. This v0.4 archive was updated in a Linux environment without Swift, Xcode, the iOS SDK, Simulator or an iPhone. The new Swift source and project have **not** been compiled, launched, signed, or tested on iOS (including your iOS 27.3.1 device). Swift tests are included but not executed here. The Python signing tests use mocked Xcode output; actual signing resolution remains to be tested on your Mac. The map JSON, project references, scheme, plist, asset catalog, ZIP and an independent Python implementation of the solar formulas are checked by the supplied validation script. Actual WidgetKit timeline cadence, StandBy tint, rendering, layout, personal signing, idle timer and installation must be verified on your Mac/iPhone. Any Xcode errors should be reported with their full logs.
+v0.3 ran successfully and its widgets appeared in StandBy on your iPhone. v0.4.0 also worked on your iPhone. This v0.4.1 archive was updated in a Linux environment without Swift, Xcode, the iOS SDK, Simulator or an iPhone. The new Swift source and project have **not** been compiled, launched, signed, or tested on iOS (including your iOS 27.3.1 device). Swift tests are included but not executed here. The Python signing tests use mocked Xcode output; actual signing resolution remains to be tested on your Mac. The map JSON, project references, scheme, plist, asset catalog, ZIP and an independent Python implementation of the solar formulas are checked by the supplied validation script. Actual WidgetKit timeline cadence, StandBy tint, rendering, layout, personal signing, idle timer and installation must be verified on your Mac/iPhone. Any Xcode errors should be reported with their full logs.
 
 ## References
 - Apple build configuration files: https://developer.apple.com/documentation/xcode/adding-a-build-configuration-file-to-your-project

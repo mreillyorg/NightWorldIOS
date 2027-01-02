@@ -1,4 +1,11 @@
 # Changelog
+## 0.4.1 — 2027-01-02
+- Add Melbourne, Athens, Rome, Miami, Denver, Chicago and San Diego to the shared city catalogue and all editable widget city/marker selections.
+- Keep existing Paris and Singapore entries and all existing city IDs/defaults. Catalogue now contains 20 cities.
+- Sort foreground city picker alphabetically without reordering selected clocks.
+- Validate widget catalogue parity and January/July timezone offsets.
+- Preserve signing setup and all v0.4 widget appearances; version 0.4.1 / build 5.
+
 ## 0.4.0 — 2027-01-02
 - Improve StandBy and Home Screen daylight readability with higher-contrast map colours, stronger coastlines/ocean tint and heavier, size-aware clock typography.
 - Add Automatic, Red, White, Amber and Cyan colour options to all three widgets. Automatic uses local 07:00–19:00 white and red otherwise.

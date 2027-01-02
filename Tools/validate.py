@@ -102,8 +102,8 @@ for mode in ('Debug', 'Release'):
         widget_id = resolve(widget_configs[mode]['buildSettings']['PRODUCT_BUNDLE_IDENTIFIER'])
         assert widget_id == app_id + suffix
     for config in (app_configs[mode], widget_configs[mode]):
-        assert config['buildSettings']['MARKETING_VERSION'] == '0.4.0'
-        assert config['buildSettings']['CURRENT_PROJECT_VERSION'] == '4'
+        assert config['buildSettings']['MARKETING_VERSION'] == '0.4.1'
+        assert config['buildSettings']['CURRENT_PROJECT_VERSION'] == '5'
 widget_text = (ROOT/'Widgets/NightWorldWidget.swift').read_text()
 assert '@main\nstruct NightWorldWidgets: WidgetBundle' in widget_text
 for kind in ['NightWorld.WorldMap','NightWorld.Daylight','NightWorld.Clocks']:
@@ -119,7 +119,50 @@ assert 'case full, high, medium, low, minimum' in widget_text
 assert 'var fourthCity: WidgetCity' in widget_text
 assert 'if renderingMode != .fullColor { return systemTint }' in widget_text
 assert 'highContrast: true, transparentBackground: true' in widget_text
-print('PASS v0.4 project structure, widget kinds/intents, rendering configuration, signing config and version')
+print('PASS v0.4.1 project structure, widget kinds/intents, rendering configuration, signing config and version')
+# Verify the shared city catalogue and WidgetCity enum remain in sync.
+city_text = (ROOT/'Core/City.swift').read_text()
+city_records = re.findall(r'\.init\(id: "([^"]+)", name: "([^"]+)", latitude: (-?[\d.]+), longitude: (-?[\d.]+), zoneID: "([^"]+)"\)', city_text)
+assert len(city_records) == 20
+ids = [row[0] for row in city_records]
+assert len(ids) == len(set(ids))
+assert ids[:4] == ['brisbane', 'london', 'new-york', 'los-angeles']
+for city_id, name, lat, lon, zone in city_records:
+    assert -90 <= float(lat) <= 90 and -180 <= float(lon) <= 180
+    ZoneInfo(zone)
+city_enum = widget_text.split('enum WidgetCity: String, AppEnum {',1)[1].split('static var typeDisplayRepresentation',1)[0]
+widget_ids = {}
+for line in city_enum.splitlines():
+    if line.strip().startswith('case '):
+        for piece in line.strip()[5:].split(','):
+            parts_enum = piece.strip().split('=',1)
+            name = parts_enum[0].strip()
+            widget_ids[name] = json.loads(parts_enum[1].strip()) if len(parts_enum)>1 else name
+assert set(widget_ids.values()) == set(ids) | {'none'}
+assert len(widget_ids) == len(ids) + 1
+names = dict((row[0], row[1]) for row in city_records)
+representations = widget_text.split('static var caseDisplayRepresentations: [WidgetCity: DisplayRepresentation] = [',1)[1].split(']',1)[0]
+labels = dict(re.findall(r'\.(\w+): "([^"]+)"', representations))
+assert set(labels) == set(widget_ids)
+assert all(labels[key] == names[value] for key, value in widget_ids.items() if value != 'none')
+expected = {
+ 'melbourne': ('Australia/Melbourne', '23:00', '22:00'),
+ 'athens': ('Europe/Athens', '14:00', '15:00'),
+ 'rome': ('Europe/Rome', '13:00', '14:00'),
+ 'paris': ('Europe/Paris', '13:00', '14:00'),
+ 'miami': ('America/New_York', '07:00', '08:00'),
+ 'denver': ('America/Denver', '05:00', '06:00'),
+ 'singapore': ('Asia/Singapore', '20:00', '20:00'),
+ 'chicago': ('America/Chicago', '06:00', '07:00'),
+ 'san-diego': ('America/Los_Angeles', '04:00', '05:00')
+}
+zones = {row[0]:row[4] for row in city_records}
+for city_id, (zone, january, july) in expected.items():
+    assert zones[city_id] == zone
+    for month, clock in [(1,january),(7,july)]:
+        utc = dt.datetime(2027,month,15,12,tzinfo=dt.timezone.utc)
+        assert utc.astimezone(ZoneInfo(zone)).strftime('%H:%M') == clock
+print('PASS 20 unique app/widget cities, consistent labels and IDs, correct reference winter/summer offsets')
 scheme = ET.parse(ROOT/'NightWorld.xcodeproj/xcshareddata/xcschemes/NightWorld.xcscheme')
 assert all(e.attrib['BlueprintIdentifier'] in root['targets'] for e in scheme.iter('BuildableReference'))
 with (ROOT/'Widgets/Info.plist').open('rb') as f:

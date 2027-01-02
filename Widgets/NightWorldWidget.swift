@@ -29,13 +29,16 @@ enum WidgetIntensity: String, AppEnum {
 enum WidgetCity: String, AppEnum {
     case none, brisbane, london, newYork = "new-york", losAngeles = "los-angeles"
     case tokyo, sydney, paris, singapore, dubai, auckland, honolulu, mumbai, capeTown = "cape-town"
+    case melbourne, athens, rome, miami, denver, chicago, sanDiego = "san-diego"
 
     static var typeDisplayRepresentation: TypeDisplayRepresentation = "City"
     static var caseDisplayRepresentations: [WidgetCity: DisplayRepresentation] = [
         .none: "None", .brisbane: "Brisbane", .london: "London", .newYork: "New York",
         .losAngeles: "Los Angeles", .tokyo: "Tokyo", .sydney: "Sydney", .paris: "Paris",
         .singapore: "Singapore", .dubai: "Dubai", .auckland: "Auckland", .honolulu: "Honolulu",
-        .mumbai: "Mumbai", .capeTown: "Cape Town"
+        .mumbai: "Mumbai", .capeTown: "Cape Town",
+        .melbourne: "Melbourne", .athens: "Athens", .rome: "Rome", .miami: "Miami",
+        .denver: "Denver", .chicago: "Chicago", .sanDiego: "San Diego"
     ]
 }
 

@@ -41,7 +41,14 @@ public struct City: Identifiable, Equatable, Sendable {
         .init(id: "auckland", name: "Auckland", latitude: -36.85, longitude: 174.76, zoneID: "Pacific/Auckland"),
         .init(id: "honolulu", name: "Honolulu", latitude: 21.31, longitude: -157.86, zoneID: "Pacific/Honolulu"),
         .init(id: "mumbai", name: "Mumbai", latitude: 19.08, longitude: 72.88, zoneID: "Asia/Kolkata"),
-        .init(id: "cape-town", name: "Cape Town", latitude: -33.92, longitude: 18.42, zoneID: "Africa/Johannesburg")
+        .init(id: "cape-town", name: "Cape Town", latitude: -33.92, longitude: 18.42, zoneID: "Africa/Johannesburg"),
+        .init(id: "melbourne", name: "Melbourne", latitude: -37.81, longitude: 144.96, zoneID: "Australia/Melbourne"),
+        .init(id: "athens", name: "Athens", latitude: 37.98, longitude: 23.73, zoneID: "Europe/Athens"),
+        .init(id: "rome", name: "Rome", latitude: 41.90, longitude: 12.50, zoneID: "Europe/Rome"),
+        .init(id: "miami", name: "Miami", latitude: 25.76, longitude: -80.19, zoneID: "America/New_York"),
+        .init(id: "denver", name: "Denver", latitude: 39.74, longitude: -104.99, zoneID: "America/Denver"),
+        .init(id: "chicago", name: "Chicago", latitude: 41.88, longitude: -87.63, zoneID: "America/Chicago"),
+        .init(id: "san-diego", name: "San Diego", latitude: 32.72, longitude: -117.16, zoneID: "America/Los_Angeles")
     ]
     public static let defaults = Array(catalog.prefix(4))
 }

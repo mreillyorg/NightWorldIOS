@@ -139,4 +139,32 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(City.widgetSelection(ids: ["brisbane", "brisbane", "none", "tokyo"]).map(\.id),
                        ["brisbane", "tokyo"])
     }
+
+    func testExpandedCityCatalogueAndSeasonalOffsets() {
+        XCTAssertEqual(City.catalog.count, 20)
+        XCTAssertEqual(Set(City.catalog.map(\.id)).count, City.catalog.count)
+        XCTAssertEqual(City.defaults.map(\.id), ["brisbane", "london", "new-york", "los-angeles"])
+        let january = date("2027-01-15T12:00:00Z")
+        let july = date("2027-07-15T12:00:00Z")
+        let expected: [(String, String, String, String)] = [
+            ("melbourne", "Australia/Melbourne", "23:00", "22:00"),
+            ("athens", "Europe/Athens", "14:00", "15:00"),
+            ("rome", "Europe/Rome", "13:00", "14:00"),
+            ("paris", "Europe/Paris", "13:00", "14:00"),
+            ("miami", "America/New_York", "07:00", "08:00"),
+            ("denver", "America/Denver", "05:00", "06:00"),
+            ("singapore", "Asia/Singapore", "20:00", "20:00"),
+            ("chicago", "America/Chicago", "06:00", "07:00"),
+            ("san-diego", "America/Los_Angeles", "04:00", "05:00")
+        ]
+        for (id, zone, winter, summer) in expected {
+            guard let city = City.catalog.first(where: { $0.id == id }) else {
+                XCTFail("Missing city \(id)")
+                continue
+            }
+            XCTAssertEqual(city.zoneID, zone)
+            XCTAssertEqual(city.clock(at: january), winter)
+            XCTAssertEqual(city.clock(at: july), summer)
+        }
+    }
 }

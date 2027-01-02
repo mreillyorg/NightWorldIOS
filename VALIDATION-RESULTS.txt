@@ -1,5 +1,6 @@
 PASS Natural Earth polygons, bounds, closed rings, SHA-256
-PASS v0.4 project structure, widget kinds/intents, rendering configuration, signing config and version
+PASS v0.4.1 project structure, widget kinds/intents, rendering configuration, signing config and version
+PASS 20 unique app/widget cities, consistent labels and IDs, correct reference winter/summer offsets
 PASS OpenStep structure, target membership, extension embedding, scheme, plist, icon
 PASS reference 2025-03-20T09:01:00Z: declination 0.0027°, subsolar longitude 46.5997°
 PASS reference 2025-06-21T02:42:00Z: declination 23.4385°, subsolar longitude 139.9476°
@@ -12,8 +13,8 @@ test_import_resolved_xcode_settings (test_signing.SigningTests.test_import_resol
 test_validate_and_preserve_custom_widget_suffix (test_signing.SigningTests.test_validate_and_preserve_custom_widget_suffix) ... ok
 
 ----------------------------------------------------------------------
-Ran 3 tests in 0.004s
+Ran 3 tests in 0.006s
 
 OK
 
-PASS v0.3 signing configuration, gitignore, map data, solar calculations and scheme are byte-identical. Project changes only version/build. Local signing retained in throwaway checkout; not included in archive.
+PASS v0.4 local signing infrastructure, gitignore, map and solar data unchanged; checked project changes limited to version/build.

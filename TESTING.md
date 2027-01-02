@@ -1,4 +1,4 @@
-# NightWorld v0.4 acceptance checklist
+# NightWorld v0.4.1 acceptance checklist
 
 The boxes below are for local testing, not completed test results.
 
@@ -36,6 +36,7 @@ The boxes below are for local testing, not completed test results.
 - [ ] Try all five intensity settings. Confirm clock/map sliders in the combined widget only affect their intended area, and that changing one widget does not modify another.
 - [ ] Toggle system Home Screen tint and StandBy Night Mode; verify the neutral system-tinted style does not erase map shading or make city text unreadable.
 - [ ] Enable map markers, select four cities, None and duplicates. Test visible halo against illuminated land and nighttime land. Hide/show legend.
+- [ ] Check every requested city (Melbourne, Athens, Rome, Paris, Miami, Denver, Singapore, Chicago and San Diego) appears in the app and in each editable widget city/marker picker. Verify saved selections are retained.
 - [ ] Check very long names and 12-hour time on small and medium widgets. No text or legend should be clipped.
 - [ ] Observe Automatic around 07:00 and 19:00 local time, noting possible WidgetKit delays; do not assume system Night Mode and the local schedule coincide.
 - [ ] Observe time and solar changes over at least 15 minutes. Note if timeline entries lag or freeze, especially after locking/unlocking.
