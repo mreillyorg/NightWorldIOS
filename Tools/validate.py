@@ -58,7 +58,7 @@ assert targets['NightWorldWidgets']['productType'] == 'com.apple.product-type.ap
 assert targets['NightWorld']['productType'] == 'com.apple.product-type.application'
 for o in objects.values():
     for field in ['fileRef','productReference','buildConfigurationList','target','targetProxy',
-                  'mainGroup','productRefGroup','containerPortal','remoteGlobalIDString']:
+                  'mainGroup','productRefGroup','containerPortal','remoteGlobalIDString','baseConfigurationReference']:
         if field in o: assert o[field] in objects
     for field in ['files','children','targets','buildConfigurations','buildPhases','dependencies']:
         if field in o: assert all(i in objects for i in o[field])
@@ -74,22 +74,41 @@ for t in targets.values():
 assert paths_in(targets['NightWorld'],'PBXCopyFilesBuildPhase') == {'NightWorldWidgets.appex'}
 assert len(targets['NightWorld']['dependencies']) == 1
 assert 'Core/DisplayPreferences.swift' in paths_in(targets['NightWorld'], 'PBXSourcesBuildPhase')
+assert 'Core/WidgetPreferences.swift' in paths_in(targets['NightWorldWidgets'], 'PBXSourcesBuildPhase')
 def settings_for(obj):
-    return {objects[k]['name']: objects[k]['buildSettings']
-            for k in objects[obj['buildConfigurationList']]['buildConfigurations']}
-project_settings = settings_for(root)
-app_settings = settings_for(targets['NightWorld'])
-widget_settings = settings_for(targets['NightWorldWidgets'])
+    return {objects[k]['name']: objects[k] for k in objects[obj['buildConfigurationList']]['buildConfigurations']}
+project_configs = settings_for(root)
+app_configs = settings_for(targets['NightWorld'])
+widget_configs = settings_for(targets['NightWorldWidgets'])
+base_text = (ROOT/'Config/Build.xcconfig').read_text()
+assert '#include? "Signing.xcconfig"' in base_text
+defaults = dict(tuple(part.strip() for part in line.split('=', 1))
+                for line in base_text.splitlines() if '=' in line and not line.startswith('//'))
+assert defaults == {'CODE_SIGN_STYLE': 'Automatic', 'DEVELOPMENT_TEAM': '',
+                    'NIGHTWORLD_BUNDLE_ID': 'org.nightworld.local', 'NIGHTWORLD_WIDGET_SUFFIX': '.widget'}
+assert '/Config/Signing.xcconfig' in (ROOT/'.gitignore').read_text().splitlines()
+assert (ROOT/'Config/Signing.example.xcconfig').is_file()
 for mode in ('Debug', 'Release'):
-    base = project_settings[mode]['NIGHTWORLD_BUNDLE_ID']
-    assert base == 'org.nightworld.local'
-    app_id = app_settings[mode]['PRODUCT_BUNDLE_IDENTIFIER'].replace('$(NIGHTWORLD_BUNDLE_ID)',base)
-    widget_id = widget_settings[mode]['PRODUCT_BUNDLE_IDENTIFIER'].replace('$(NIGHTWORLD_BUNDLE_ID)',base)
-    assert widget_id == app_id + '.widget'
-    for setting in (app_settings[mode], widget_settings[mode]):
-        assert setting['MARKETING_VERSION'] == '0.2.0'
-        assert setting['CURRENT_PROJECT_VERSION'] == '2'
-print('PASS v0.2 profile source membership, shared bundle ID and matching version/build numbers')
+    # Personal settings belong only to the optional local config, never inline.
+    config_file = objects[project_configs[mode]['baseConfigurationReference']]
+    assert config_file['path'] == 'Config/Build.xcconfig'
+    for config in (project_configs[mode], app_configs[mode], widget_configs[mode]):
+        assert not set(defaults).intersection(config['buildSettings'])
+    for base, suffix in [(defaults['NIGHTWORLD_BUNDLE_ID'], defaults['NIGHTWORLD_WIDGET_SUFFIX']),
+                         ('org.custom.nightworld', '.customwidget')]:
+        def resolve(value):
+            return value.replace('$(NIGHTWORLD_BUNDLE_ID)',base).replace('$(NIGHTWORLD_WIDGET_SUFFIX)',suffix)
+        app_id = resolve(app_configs[mode]['buildSettings']['PRODUCT_BUNDLE_IDENTIFIER'])
+        widget_id = resolve(widget_configs[mode]['buildSettings']['PRODUCT_BUNDLE_IDENTIFIER'])
+        assert widget_id == app_id + suffix
+    for config in (app_configs[mode], widget_configs[mode]):
+        assert config['buildSettings']['MARKETING_VERSION'] == '0.3.0'
+        assert config['buildSettings']['CURRENT_PROJECT_VERSION'] == '3'
+widget_text = (ROOT/'Widgets/NightWorldWidget.swift').read_text()
+assert '@main\nstruct NightWorldWidgets: WidgetBundle' in widget_text
+for kind in ['NightWorld.WorldMap','NightWorld.Daylight','NightWorld.Clocks']:
+    assert f'kind: "{kind}"' in widget_text
+print('PASS v0.3 source membership, widget kinds, optional signing config, identifier suffix and versions')
 scheme = ET.parse(ROOT/'NightWorld.xcodeproj/xcshareddata/xcschemes/NightWorld.xcscheme')
 assert all(e.attrib['BlueprintIdentifier'] in root['targets'] for e in scheme.iter('BuildableReference'))
 with (ROOT/'Widgets/Info.plist').open('rb') as f:

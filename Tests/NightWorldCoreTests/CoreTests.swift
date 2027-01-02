@@ -92,4 +92,25 @@ final class CoreTests: XCTestCase {
             XCTAssertLessThanOrEqual(abs(shift.y), 3)
         }
     }
+
+    func testWidgetSnapshotSchedule() {
+        let now = date("2027-01-02T05:20:42Z")
+        let clockDates = WidgetSnapshotSchedule.dates(from: now, intervalMinutes: 1, count: 120)
+        XCTAssertEqual(clockDates.count, 121)
+        XCTAssertEqual(clockDates.first, now)
+        XCTAssertEqual(clockDates[1], date("2027-01-02T05:21:00Z"))
+        XCTAssertEqual(clockDates.last, date("2027-01-02T07:20:00Z"))
+        let mapDates = WidgetSnapshotSchedule.dates(from: now, intervalMinutes: 10, count: 36)
+        XCTAssertEqual(mapDates.count, 37)
+        XCTAssertEqual(mapDates[1], date("2027-01-02T05:30:00Z"))
+        XCTAssertEqual(mapDates.last, date("2027-01-02T11:20:00Z"))
+        XCTAssertEqual(WidgetSnapshotSchedule.dates(from: now, intervalMinutes: 0, count: 1), [now])
+        XCTAssertEqual(WidgetSnapshotSchedule.dates(from: now, intervalMinutes: 1, count: 0), [now])
+    }
+
+    func testWidgetCitySelection() {
+        XCTAssertEqual(City.widgetSelection(ids: ["london", "none", "new-york", "london", "unknown"]).map(\.id),
+                       ["london", "new-york"])
+        XCTAssertTrue(City.widgetSelection(ids: ["none"]).isEmpty)
+    }
 }

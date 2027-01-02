@@ -1,0 +1,8 @@
+// Shared settings; commit this file. Never edit it for personal signing.
+CODE_SIGN_STYLE = Automatic
+DEVELOPMENT_TEAM =
+NIGHTWORLD_BUNDLE_ID = org.nightworld.local
+NIGHTWORLD_WIDGET_SUFFIX = .widget
+
+// A developer may provide their own team and identifiers here.
+#include? "Signing.xcconfig"

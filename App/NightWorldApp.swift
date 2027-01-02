@@ -8,6 +8,10 @@ struct NightWorldApp: App {
     }
 }
 
+private enum LandscapeLayout: String {
+    case clocksLeft, clocksRight, mapOnly
+}
+
 struct BedsideClockView: View {
     @AppStorage("cityIDs") private var cityIDs = City.defaults.map(\.id).joined(separator: ",")
     @AppStorage("twelveHour") private var twelveHour = false
@@ -24,6 +28,7 @@ struct BedsideClockView: View {
     @AppStorage("showCoastlines") private var showCoastlines = true
     @AppStorage("showLegend") private var showLegend = true
     @AppStorage("pixelShift") private var pixelShift = true
+    @AppStorage("landscapeLayout") private var landscapeLayout = LandscapeLayout.clocksLeft.rawValue
     @Environment(\.scenePhase) private var scenePhase
     @State private var showSettings = false
 
@@ -47,14 +52,18 @@ struct BedsideClockView: View {
                 let landscape = geometry.size.width > geometry.size.height
                 Group {
                     if landscape {
+                        let layout = LandscapeLayout(rawValue: landscapeLayout) ?? .clocksLeft
+                        let clocks = clockPanel(date: date, palette: palette,
+                                                mainSize: 65, citySize: 24, compact: geometry.size.height < 330)
+                            .frame(width: min(285, max(185, geometry.size.width * 0.32)))
+                            .opacity(clockIntensity)
+                        let map = mapPanel(date: date, palette: palette)
+                            .opacity(mapIntensity)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
                         HStack(spacing: 18) {
-                            clockPanel(date: date, palette: palette,
-                                       mainSize: 65, citySize: 24, compact: geometry.size.height < 330)
-                                .frame(width: min(285, max(185, geometry.size.width * 0.32)))
-                                .opacity(clockIntensity)
-                            mapPanel(date: date, palette: palette)
-                                .opacity(mapIntensity)
-                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            if layout == .clocksLeft { clocks }
+                            map
+                            if layout == .clocksRight { clocks }
                         }
                         .padding(.leading, 16)
                         .padding(.trailing, 42)
@@ -234,6 +243,13 @@ struct BedsideClockView: View {
                 } footer: {
                     Text("Pixel shift moves the foreground display a few points every five minutes. It does not prevent OLED wear. Intensity controls do not change hardware brightness.")
                 }
+                Section("Landscape layout") {
+                    Picker("Clock position", selection: $landscapeLayout) {
+                        Text("Clocks on left").tag(LandscapeLayout.clocksLeft.rawValue)
+                        Text("Clocks on right").tag(LandscapeLayout.clocksRight.rawValue)
+                        Text("Map only").tag(LandscapeLayout.mapOnly.rawValue)
+                    }
+                }
                 Section("Map") {
                     Toggle("Civil twilight", isOn: $twilight)
                     Toggle("City markers", isOn: $showMarkers)
@@ -260,9 +276,9 @@ struct BedsideClockView: View {
                     }
                 }
                 Section {
-                    Text("StandBy continues to use the fixed, red NightWorld Map widget. These settings apply only to the foreground bedside app.")
+                    Text("StandBy offers NightWorld Map, Daylight and Clocks. Edit the Clocks widget directly to choose its cities and time format. These settings apply only to the foreground app.")
                         .font(.footnote)
-                    Text("NightWorld v0.2.0").font(.footnote).foregroundStyle(.secondary)
+                    Text("NightWorld v0.3.0").font(.footnote).foregroundStyle(.secondary)
                 }
             }
             .navigationTitle("NightWorld")

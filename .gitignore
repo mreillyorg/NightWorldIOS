@@ -72,3 +72,10 @@ build/
 *.xcuserstate
 *.xcscmblueprint
 *.mobileprovision
+
+# NightWorld — local developer signing (never committed)
+/Config/Signing.xcconfig
+
+# Python project tools
+__pycache__/
+*.py[cod]

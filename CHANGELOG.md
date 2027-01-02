@@ -1,4 +1,13 @@
 # Changelog
+## 0.3.0 — 2027-01-02
+- Move team and bundle ID configuration to optional Git-ignored local xcconfig; include a safe helper to migrate existing Xcode signing settings.
+- Preserve the supplied Xcode/Swift .gitignore and append local signing and Python cache rules.
+- Add map-only Daylight and configurable Clocks widgets, with small/medium Home Screen families. Preserve the existing combined widget kind and add medium support.
+- Add independent per-widget city and time format configuration via App Intents, without App Groups.
+- Add left/right/map-only landscape layout settings in the app.
+- Add widget snapshot/city selection and signing helper tests.
+- Bump version/build to 0.3.0 / 3. Geographic data and solar calculations are unchanged.
+
 ## 0.2.0 — 2027-01-02
 - Larger, bolder clock rows and improved contrast for night viewing.
 - Separate clock and map intensity for red night and cool-colour daylight profiles.

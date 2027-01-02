@@ -1,8 +1,12 @@
-# NightWorld v0.2 acceptance checklist
+# NightWorld v0.3 acceptance checklist
 
 The boxes below are for local testing, not completed test results.
 
 ## Mac
+- [ ] Before overwriting the working project, import its signing configuration with Tools/setup_signing.py. Check that the local file contains the prior team, app ID and exact widget suffix.
+- [ ] Check the generated project with local config missing (simulator), present (device), and with a custom suffix. Check both configurations' resolved settings with Xcode.
+- [ ] Check `git check-ignore Config/Signing.xcconfig` succeeds; the example and shared config remain tracked. Run `python3 -B -m unittest discover -s Tools -p 'test_*.py'`.
+- [ ] Regenerate the Xcode project with the local config present; verify its bytes are unchanged.
 - [ ] Open the project and see both NightWorld and NightWorldWidgets targets.
 - [ ] Run `swift test` from the project root; all tests pass.
 - [ ] Compile the application scheme for an iPhone simulator with the embedded widget.
@@ -13,7 +17,7 @@ The boxes below are for local testing, not completed test results.
 - [ ] Check markers, coastline outlines, legend and civil twilight independently.
 - [ ] Select Manual Night, Daylight and Automatic. Set schedule hours around the current time and check the immediate result and transition at a boundary. Check a day interval spanning midnight and identical hours (night only).
 - [ ] Watch for the subtle shift at the next five-minute boundary, including clock/map/gear. Disable the shift and check that the layout returns to its normal position.
-- [ ] Confirm the settings gear remains reachable at minimum clock intensity and after rotation.
+- [ ] Confirm the settings gear remains reachable at minimum clock intensity and after rotation. Test all three landscape layouts; portrait remains unchanged.
 - [ ] Compare equinox and solstice behavior against a trusted solar reference.
 
 ## iPhone
@@ -22,7 +26,11 @@ The boxes below are for local testing, not completed test results.
 - [ ] Install and launch on device. Rotate to landscape; check all labels fit and no hardware notch hides the map.
 - [ ] Test in Airplane Mode: map and timezones still work.
 - [ ] Enable keep awake and leave active; then turn it off and verify normal lock behavior. Background the app to verify idle timer is restored.
-- [ ] Set up StandBy, add NightWorld Map, inspect readability and red tint in a dark room.
+- [ ] Set up StandBy and verify the existing combined NightWorld Map is still available.
+- [ ] Add NightWorld Daylight to one stack and NightWorld Clocks to the other; inspect readability and tint in a dark room.
+- [ ] Edit Clocks and select three cities, 12-hour mode, None, and duplicate cities. Verify deduplication and per-widget settings persist after locking/rebooting.
+- [ ] Try all widgets on the Home Screen in both small and medium sizes. Check clipping, time and legend readability.
+- [ ] Verify changes to foreground app settings do not silently modify independently configured widgets.
 - [ ] Observe time and solar changes over at least 15 minutes. Note if timeline entries lag or freeze, especially after locking/unlocking.
 - [ ] Compare actual local and remote times, including London and LA DST.
 - [ ] Check legibility at different display brightness settings and after switching back to the foreground app.

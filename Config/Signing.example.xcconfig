@@ -1,0 +1,5 @@
+// Copy this file to Signing.xcconfig (Git-ignored), then edit the values.
+// Do not commit Signing.xcconfig. Use your existing app ID when upgrading.
+DEVELOPMENT_TEAM = YOURTEAMID
+NIGHTWORLD_BUNDLE_ID = org.yourname.nightworld
+NIGHTWORLD_WIDGET_SUFFIX = .widget
