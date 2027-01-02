@@ -30,6 +30,7 @@ widget = file('Widgets/NightWorldWidget.swift','sourcecode.swift')
 mapview = file('Shared/WorldMapView.swift','sourcecode.swift')
 solar = file('Core/SolarPosition.swift','sourcecode.swift')
 city = file('Core/City.swift','sourcecode.swift')
+preferences = file('Core/DisplayPreferences.swift','sourcecode.swift')
 land = file('Resources/land.json','text.json')
 icon = file('App/Assets.xcassets','folder.assetcatalog')
 plist = file('Widgets/Info.plist','text.plist.xml')
@@ -43,13 +44,13 @@ def product(name, kind):
 app_product = product('NightWorld.app','wrapper.application')
 widget_product = product('NightWorldWidgets.appex','wrapper.app-extension')
 products = add('products','PBXGroup',children=[app_product,widget_product],name='Products',sourceTree='<group>')
-main = add('main','PBXGroup',children=[app,widget,mapview,solar,city,land,icon,plist,package,tests,readme,attribution,products],sourceTree='<group>')
+main = add('main','PBXGroup',children=[app,widget,mapview,solar,city,preferences,land,icon,plist,package,tests,readme,attribution,products],sourceTree='<group>')
 
 def phase(target, label, isa, refs):
     files = [add(target+label+str(r),'PBXBuildFile',fileRef=r) for r in refs]
     return add(target+label,isa,buildActionMask=2147483647,files=files,runOnlyForDeploymentPostprocessing=0)
 
-app_sources = phase('app','sources','PBXSourcesBuildPhase',[app,mapview,solar,city])
+app_sources = phase('app','sources','PBXSourcesBuildPhase',[app,mapview,solar,city,preferences])
 app_res = phase('app','resources','PBXResourcesBuildPhase',[land,icon])
 app_frameworks = phase('app','frameworks','PBXFrameworksBuildPhase',[])
 widget_sources = phase('widget','sources','PBXSourcesBuildPhase',[widget,mapview,solar,city])
@@ -71,14 +72,14 @@ def configs(name, common):
         refs.append(add(name+mode,'XCBuildConfiguration',buildSettings=settings,name=mode))
     return add(name+'configs','XCConfigurationList',buildConfigurations=refs,defaultConfigurationIsVisible=0,defaultConfigurationName='Release')
 
-project_configs = configs('project',dict(SDKROOT='iphoneos',IPHONEOS_DEPLOYMENT_TARGET='17.0',SWIFT_VERSION='5.0',CLANG_ENABLE_MODULES='YES',SWIFT_EMIT_LOC_STRINGS='YES',SUPPORTED_PLATFORMS='iphoneos iphonesimulator',TARGETED_DEVICE_FAMILY='1'))
-shared = dict(CODE_SIGN_STYLE='Automatic',DEVELOPMENT_TEAM='',MARKETING_VERSION='0.1.0',CURRENT_PROJECT_VERSION='1',PRODUCT_NAME='$(TARGET_NAME)',ENABLE_PREVIEWS='YES')
-app_configs = configs('app',dict(shared,PRODUCT_BUNDLE_IDENTIFIER='org.nightworld.local',
+project_configs = configs('project',dict(NIGHTWORLD_BUNDLE_ID='org.nightworld.local',SDKROOT='iphoneos',IPHONEOS_DEPLOYMENT_TARGET='17.0',SWIFT_VERSION='5.0',CLANG_ENABLE_MODULES='YES',SWIFT_EMIT_LOC_STRINGS='YES',SUPPORTED_PLATFORMS='iphoneos iphonesimulator',TARGETED_DEVICE_FAMILY='1'))
+shared = dict(CODE_SIGN_STYLE='Automatic',DEVELOPMENT_TEAM='',MARKETING_VERSION='0.2.0',CURRENT_PROJECT_VERSION='2',PRODUCT_NAME='$(TARGET_NAME)',ENABLE_PREVIEWS='YES')
+app_configs = configs('app',dict(shared,PRODUCT_BUNDLE_IDENTIFIER='$(NIGHTWORLD_BUNDLE_ID)',
     GENERATE_INFOPLIST_FILE='YES',INFOPLIST_KEY_CFBundleDisplayName='NightWorld',
     INFOPLIST_KEY_LSRequiresIPhoneOS='YES',INFOPLIST_KEY_UIApplicationSceneManifest_Generation='YES',
     INFOPLIST_KEY_UILaunchScreen_Generation='YES',INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone='UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight',
     ASSETCATALOG_COMPILER_APPICON_NAME='AppIcon',LD_RUNPATH_SEARCH_PATHS=['$(inherited)','@executable_path/Frameworks']))
-widget_configs = configs('widget',dict(shared,PRODUCT_BUNDLE_IDENTIFIER='org.nightworld.local.widget',
+widget_configs = configs('widget',dict(shared,PRODUCT_BUNDLE_IDENTIFIER='$(NIGHTWORLD_BUNDLE_ID).widget',
     GENERATE_INFOPLIST_FILE='NO',INFOPLIST_FILE='Widgets/Info.plist',APPLICATION_EXTENSION_API_ONLY='YES',
     SKIP_INSTALL='YES',LD_RUNPATH_SEARCH_PATHS=['$(inherited)','@executable_path/Frameworks','@executable_path/../../Frameworks']))
 app_target = add('app-target','PBXNativeTarget',buildConfigurationList=app_configs,buildPhases=[app_sources,app_frameworks,app_res,embed],buildRules=[],dependencies=[dep],name='NightWorld',productName='NightWorld',productReference=app_product,productType='com.apple.product-type.application')

@@ -1,5 +1,34 @@
 import SwiftUI
 
+struct DisplayPalette {
+    let ink: Color
+    let muted: Color
+    let bright: Color
+    let nightLand: Color
+    let twilightLand: Color
+    let dayLand: Color
+    let coastline: Color
+
+    static let night = DisplayPalette(
+        ink: Color(red: 0.97, green: 0.28, blue: 0.22),
+        muted: Color(red: 0.70, green: 0.20, blue: 0.15),
+        bright: Color(red: 1.0, green: 0.40, blue: 0.31),
+        nightLand: Color(red: 0.19, green: 0.047, blue: 0.035),
+        twilightLand: Color(red: 0.39, green: 0.09, blue: 0.065),
+        dayLand: Color(red: 0.68, green: 0.19, blue: 0.13),
+        coastline: Color(red: 0.52, green: 0.14, blue: 0.105))
+
+    static let day = DisplayPalette(
+        ink: Color(red: 0.94, green: 0.97, blue: 1.0),
+        muted: Color(red: 0.55, green: 0.71, blue: 0.82),
+        bright: Color(red: 1.0, green: 0.84, blue: 0.45),
+        nightLand: Color(red: 0.075, green: 0.14, blue: 0.20),
+        twilightLand: Color(red: 0.19, green: 0.33, blue: 0.48),
+        dayLand: Color(red: 0.32, green: 0.67, blue: 0.76),
+        coastline: Color(red: 0.43, green: 0.64, blue: 0.75))
+}
+
+// Retain the original widget-only palette and appearance.
 enum NightPalette {
     static let ink = Color(red: 0.86, green: 0.24, blue: 0.19)
     static let muted = Color(red: 0.59, green: 0.19, blue: 0.15)
@@ -7,6 +36,9 @@ enum NightPalette {
     static let nightLand = Color(red: 0.18, green: 0.045, blue: 0.035)
     static let twilightLand = Color(red: 0.39, green: 0.09, blue: 0.065)
     static let dayLand = Color(red: 0.68, green: 0.19, blue: 0.13)
+    static let map = DisplayPalette(ink: ink, muted: muted, bright: bright,
+                                    nightLand: nightLand, twilightLand: twilightLand,
+                                    dayLand: dayLand, coastline: muted.opacity(0.66))
 }
 
 private enum LandData {
@@ -24,6 +56,9 @@ struct WorldMapView: View {
     let cities: [City]
     var twilight = true
     var compact = false
+    var palette: DisplayPalette = NightPalette.map
+    var showMarkers = true
+    var showCoastlines = true
 
     var body: some View {
         Canvas { context, size in
@@ -70,9 +105,9 @@ struct WorldMapView: View {
             context.fill(Path(bounds), with: .color(.black))
             // Subtle ocean tint distinguishes the sunlit hemisphere even over water.
             if twilight {
-                context.fill(dusk, with: .color(NightPalette.twilightLand.opacity(0.12)))
+                context.fill(dusk, with: .color(palette.twilightLand.opacity(0.12)))
             }
-            context.fill(day, with: .color(NightPalette.dayLand.opacity(0.12)))
+            context.fill(day, with: .color(palette.dayLand.opacity(0.12)))
             var grid = Path()
             for lon in stride(from: -150.0, through: 150, by: 30) {
                 grid.move(to: point(lon, -90)); grid.addLine(to: point(lon, 90))
@@ -80,27 +115,29 @@ struct WorldMapView: View {
             for lat in stride(from: -60.0, through: 60, by: 30) {
                 grid.move(to: point(-180, lat)); grid.addLine(to: point(180, lat))
             }
-            context.stroke(grid, with: .color(NightPalette.muted.opacity(0.20)), lineWidth: stroke)
-            context.fill(outline, with: .color(NightPalette.nightLand), style: FillStyle(eoFill: true))
+            context.stroke(grid, with: .color(palette.muted.opacity(0.20)), lineWidth: stroke)
+            context.fill(outline, with: .color(palette.nightLand), style: FillStyle(eoFill: true))
             var land = context
             land.clip(to: outline, style: FillStyle(eoFill: true))
-            if twilight { land.fill(dusk, with: .color(NightPalette.twilightLand)) }
-            land.fill(day, with: .color(NightPalette.dayLand))
-            context.stroke(outline, with: .color(NightPalette.muted.opacity(0.66)), lineWidth: stroke)
+            if twilight { land.fill(dusk, with: .color(palette.twilightLand)) }
+            land.fill(day, with: .color(palette.dayLand))
+            if showCoastlines {
+                context.stroke(outline, with: .color(palette.coastline), lineWidth: compact ? stroke : max(0.65, stroke))
+            }
 
-            for city in cities {
+            for city in (showMarkers ? cities : []) {
                 let p = point(city.longitude, city.latitude)
                 let r: CGFloat = compact ? 1.6 : 3.2
                 context.fill(Path(ellipseIn: CGRect(x: p.x-r, y: p.y-r, width: 2*r, height: 2*r)),
-                             with: .color(NightPalette.bright))
+                             with: .color(palette.bright))
                 if !compact {
                     context.stroke(Path(ellipseIn: CGRect(x: p.x-r*1.9, y: p.y-r*1.9, width: r*3.8, height: r*3.8)),
-                                   with: .color(NightPalette.bright.opacity(0.5)), lineWidth: 0.8)
+                                   with: .color(palette.bright.opacity(0.5)), lineWidth: 0.8)
                 }
             }
         }
         .aspectRatio(2, contentMode: .fit)
-        .accessibilityLabel("World map showing daylight, civil twilight and night")
+        .accessibilityLabel(twilight ? "World map showing daylight, civil twilight and night" : "World map showing daylight and night")
         .accessibilityValue("Sun directly overhead near latitude \(Int(SolarPosition(date: date).declination)) degrees")
     }
 }
@@ -108,13 +145,15 @@ struct WorldMapView: View {
 struct LocalClock: View {
     let date: Date
     let twelveHour: Bool
+    var palette: DisplayPalette = .night
+    var fontSize: CGFloat = 66
     var body: some View {
         Text(formatted)
-            .font(.system(size: 66, weight: .light, design: .rounded))
+            .font(.system(size: fontSize, weight: .medium, design: .rounded))
             .monospacedDigit()
             .lineLimit(1)
             .minimumScaleFactor(0.35)
-            .foregroundStyle(NightPalette.ink)
+            .foregroundStyle(palette.ink)
             .accessibilityLabel("Local time \(formatted)")
     }
     private var formatted: String {

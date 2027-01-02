@@ -15,6 +15,7 @@
 		8065ED1E7A1D355BE717ED4B /* Core/SolarPosition.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD782F71BD5AE5EEA9C84868 /* Core/SolarPosition.swift */; };
 		825B86C761149A6ECD80A528 /* NightWorldWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 1491C29605F268921F10C0DB /* NightWorldWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		9238F1042396BD8BBA3D49C9 /* Shared/WorldMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B4CDDF32F454330D4061ED7 /* Shared/WorldMapView.swift */; };
+		AF0FC5859E7212124ACE0CCE /* Core/DisplayPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9DAEED6FC9C1EF5416889D3 /* Core/DisplayPreferences.swift */; };
 		B02DEBC548E1869BA9D3873E /* Core/City.swift in Sources */ = {isa = PBXBuildFile; fileRef = 108C81D4BA53A887F6FF8D69 /* Core/City.swift */; };
 		C3A42F2C887E09507FACC1C0 /* App/Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 4AD441DFB1033D3B6CA64FBE /* App/Assets.xcassets */; };
 		E4937E0970019983DA7848C3 /* App/NightWorldApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB11A8675FA03FF5D8052568 /* App/NightWorldApp.swift */; };
@@ -58,6 +59,7 @@
 		AD782F71BD5AE5EEA9C84868 /* Core/SolarPosition.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Core/SolarPosition.swift; sourceTree = "<group>"; };
 		BA42E1472EB2BDE594C4A014 /* Package.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Package.swift; sourceTree = "<group>"; };
 		CB11A8675FA03FF5D8052568 /* App/NightWorldApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/NightWorldApp.swift; sourceTree = "<group>"; };
+		E9DAEED6FC9C1EF5416889D3 /* Core/DisplayPreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Core/DisplayPreferences.swift; sourceTree = "<group>"; };
 		F73AD719F865151D5B19EACD /* Widgets/Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Widgets/Info.plist; sourceTree = "<group>"; };
 		FFE0B977580D656528B78C07 /* Resources/land.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Resources/land.json; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -97,6 +99,7 @@
 				0B4CDDF32F454330D4061ED7 /* Shared/WorldMapView.swift */,
 				AD782F71BD5AE5EEA9C84868 /* Core/SolarPosition.swift */,
 				108C81D4BA53A887F6FF8D69 /* Core/City.swift */,
+				E9DAEED6FC9C1EF5416889D3 /* Core/DisplayPreferences.swift */,
 				FFE0B977580D656528B78C07 /* Resources/land.json */,
 				4AD441DFB1033D3B6CA64FBE /* App/Assets.xcassets */,
 				F73AD719F865151D5B19EACD /* Widgets/Info.plist */,
@@ -216,6 +219,7 @@
 				9238F1042396BD8BBA3D49C9 /* Shared/WorldMapView.swift in Sources */,
 				FE913D69AD10BA877F47B57B /* Core/SolarPosition.swift in Sources */,
 				B02DEBC548E1869BA9D3873E /* Core/City.swift in Sources */,
+				AF0FC5859E7212124ACE0CCE /* Core/DisplayPreferences.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -253,7 +257,6 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				DEVELOPMENT_TEAM = CR433926Y6;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_NO_COMMON_BLOCKS = YES;
@@ -264,6 +267,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				NIGHTWORLD_BUNDLE_ID = org.nightworld.local;
 				SDKROOT = iphoneos;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -281,7 +285,8 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
+				DEVELOPMENT_TEAM = CR433926Y6;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = NightWorld;
@@ -293,8 +298,8 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = org.mreilly.nightworld;
+				MARKETING_VERSION = 0.2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(NIGHTWORLD_BUNDLE_ID)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
 			name = Release;
@@ -322,7 +327,6 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				DEBUG_INFORMATION_FORMAT = dwarf;
-				DEVELOPMENT_TEAM = CR433926Y6;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
@@ -334,6 +338,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				NIGHTWORLD_BUNDLE_ID = org.nightworld.local;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -352,7 +357,8 @@
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
+				DEVELOPMENT_TEAM = CR433926Y6;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Widgets/Info.plist;
@@ -361,8 +367,8 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 0.1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = org.mreilly.nightworld.widget;
+				MARKETING_VERSION = 0.2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(NIGHTWORLD_BUNDLE_ID).widget";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 			};
@@ -374,7 +380,8 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
+				DEVELOPMENT_TEAM = CR433926Y6;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = NightWorld;
@@ -386,8 +393,8 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = org.mreilly.nightworld;
+				MARKETING_VERSION = 0.2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(NIGHTWORLD_BUNDLE_ID)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
 			name = Debug;
@@ -398,7 +405,8 @@
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
+				DEVELOPMENT_TEAM = CR433926Y6;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Widgets/Info.plist;
@@ -407,8 +415,8 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 0.1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = org.mreilly.nightworld.widget;
+				MARKETING_VERSION = 0.2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(NIGHTWORLD_BUNDLE_ID).widget";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 			};
