@@ -157,6 +157,7 @@ struct LocalClock: View {
     let twelveHour: Bool
     var palette: DisplayPalette = .night
     var fontSize: CGFloat = 66
+    var showSeconds = false
     var body: some View {
         Text(formatted)
             .font(.system(size: fontSize, weight: .medium, design: .rounded))
@@ -170,7 +171,7 @@ struct LocalClock: View {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.timeZone = .current
-        formatter.dateFormat = twelveHour ? "h:mm a" : "HH:mm"
+        formatter.dateFormat = twelveHour ? (showSeconds ? "h:mm:ss a" : "h:mm a") : (showSeconds ? "HH:mm:ss" : "HH:mm")
         return formatter.string(from: date)
     }
 }

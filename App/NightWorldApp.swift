@@ -12,6 +12,92 @@ private enum LandscapeLayout: String {
     case clocksLeft, clocksRight, mapOnly
 }
 
+private final class SolarEventCache: ObservableObject {
+    private struct Cached {
+        let localDay: Date
+        let events: DailySunEvents
+    }
+    private var cached: [String: Cached] = [:]
+
+    func events(for city: City, at date: Date) -> DailySunEvents {
+        let day = city.localCalendar.startOfDay(for: date)
+        if let result = cached[city.id], result.localDay == day { return result.events }
+        let events = DailySunEvents.calculate(for: date, city: city)
+        cached[city.id] = Cached(localDay: day, events: events)
+        return events
+    }
+}
+
+private struct CitySelectionView: View {
+    @Binding var cityIDs: String
+    @State private var search = ""
+
+    private var selected: [City] {
+        Array(City.widgetSelection(ids: cityIDs.split(separator: ",").map(String.init)).prefix(8))
+    }
+
+    private var available: [City] {
+        let selectedIDs = Set(selected.map(\.id))
+        let query = search.trimmingCharacters(in: .whitespacesAndNewlines)
+        return City.catalog.filter {
+            !selectedIDs.contains($0.id) &&
+            (query.isEmpty || $0.name.localizedCaseInsensitiveContains(query) ||
+             $0.zoneID.localizedCaseInsensitiveContains(query))
+        }.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+    }
+
+    var body: some View {
+        List {
+            Section {
+                if selected.isEmpty {
+                    Text("No world clocks selected").foregroundStyle(.secondary)
+                }
+                ForEach(selected) { city in
+                    Text(city.name)
+                }
+                .onMove { offsets, destination in
+                    var list = selected.map(\.id)
+                    list.move(fromOffsets: offsets, toOffset: destination)
+                    cityIDs = list.joined(separator: ",")
+                }
+                .onDelete { offsets in
+                    var list = selected.map(\.id)
+                    list.remove(atOffsets: offsets)
+                    cityIDs = list.joined(separator: ",")
+                }
+            } header: {
+                Text("Selected · \(selected.count)/8")
+            } footer: {
+                Text("Tap Edit and drag to change the display order, or swipe to remove a city.")
+            }
+            Section("Available cities") {
+                if available.isEmpty {
+                    Text("No matching cities").foregroundStyle(.secondary)
+                }
+                ForEach(available) { city in
+                    Button {
+                        var list = selected.map(\.id)
+                        guard list.count < 8, !list.contains(city.id) else { return }
+                        list.append(city.id)
+                        cityIDs = list.joined(separator: ",")
+                    } label: {
+                        HStack {
+                            Text(city.name).foregroundStyle(.primary)
+                            Spacer()
+                            Image(systemName: "plus.circle")
+                        }
+                    }
+                    .disabled(selected.count >= 8)
+                    .accessibilityLabel("Add \(city.name)")
+                }
+            }
+        }
+        .navigationTitle("World clocks")
+        .searchable(text: $search, prompt: "Find a city")
+        .toolbar { ToolbarItem(placement: .topBarTrailing) { EditButton() } }
+    }
+}
+
 struct BedsideClockView: View {
     @AppStorage("cityIDs") private var cityIDs = City.defaults.map(\.id).joined(separator: ",")
     @AppStorage("twelveHour") private var twelveHour = false
@@ -28,19 +114,25 @@ struct BedsideClockView: View {
     @AppStorage("showCoastlines") private var showCoastlines = true
     @AppStorage("showLegend") private var showLegend = true
     @AppStorage("pixelShift") private var pixelShift = true
+    @AppStorage("showSeconds") private var showSeconds = false
+    @AppStorage("showDaylightIndicators") private var showDaylightIndicators = true
+    @AppStorage("showTimeDifference") private var showTimeDifference = true
+    @AppStorage("showSunTimes") private var showSunTimes = false
     @AppStorage("landscapeLayout") private var landscapeLayout = LandscapeLayout.clocksLeft.rawValue
     @Environment(\.scenePhase) private var scenePhase
     @State private var showSettings = false
+    @StateObject private var solarCache = SolarEventCache()
 
-    private var selected: [String] { cityIDs.split(separator: ",").map(String.init) }
     private var cities: [City] {
-        selected.prefix(4).compactMap { id in City.catalog.first { $0.id == id } }
+        Array(City.widgetSelection(ids: cityIDs.split(separator: ",").map(String.init)).prefix(8))
     }
 
     var body: some View {
         GeometryReader { geometry in
-            TimelineView(.periodic(from: .now, by: 5)) { timeline in
+            TimelineView(.periodic(from: .now, by: showSeconds ? 1 : 5)) { timeline in
                 let date = timeline.date
+                // Seconds are optional; the map needs no faster than five-second samples.
+                let mapDate = Date(timeIntervalSince1970: floor(date.timeIntervalSince1970 / 5) * 5)
                 let day = (DisplayMode(rawValue: mode) ?? .night).usesDayPalette(
                     at: date, dayStartHour: dayStartHour, nightStartHour: nightStartHour)
                 let palette: DisplayPalette = day ? .day : .night
@@ -53,11 +145,17 @@ struct BedsideClockView: View {
                 Group {
                     if landscape {
                         let layout = LandscapeLayout(rawValue: landscapeLayout) ?? .clocksLeft
+                        let expanded = cities.count > 4
+                        let clockWidth = expanded
+                            ? min(420, max(240, geometry.size.width * 0.46))
+                            : min(285, max(185, geometry.size.width * 0.32))
                         let clocks = clockPanel(date: date, palette: palette,
-                                                mainSize: 65, citySize: 24, compact: geometry.size.height < 330)
-                            .frame(width: min(285, max(185, geometry.size.width * 0.32)))
+                                                mainSize: expanded ? 52 : 65,
+                                                citySize: expanded ? 22 : 24,
+                                                compact: geometry.size.height < 330)
+                            .frame(width: clockWidth)
                             .opacity(clockIntensity)
-                        let map = mapPanel(date: date, palette: palette)
+                        let map = mapPanel(date: mapDate, palette: palette)
                             .opacity(mapIntensity)
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                         HStack(spacing: 18) {
@@ -73,12 +171,12 @@ struct BedsideClockView: View {
                         ScrollView {
                             VStack(alignment: .leading, spacing: 22) {
                                 VStack(alignment: .leading, spacing: 4) {
-                                    LocalClock(date: date, twelveHour: twelveHour, palette: palette, fontSize: 74)
+                                    LocalClock(date: date, twelveHour: twelveHour, palette: palette, fontSize: showSeconds ? 60 : 74, showSeconds: showSeconds)
                                     dateLabel(date, palette: palette)
                                 }
                                 .padding(.trailing, 42)
                                 .opacity(clockIntensity)
-                                mapPanel(date: date, palette: palette)
+                                mapPanel(date: mapDate, palette: palette)
                                     .opacity(mapIntensity)
                                 VStack(spacing: 12) {
                                     ForEach(cities) { city in
@@ -147,41 +245,109 @@ struct BedsideClockView: View {
 
     private func clockPanel(date: Date, palette: DisplayPalette, mainSize: CGFloat,
                             citySize: CGFloat, compact: Bool) -> some View {
-        VStack(alignment: .leading, spacing: compact ? 3 : 6) {
-            LocalClock(date: date, twelveHour: twelveHour, palette: palette,
-                       fontSize: compact ? mainSize - 10 : mainSize)
-            dateLabel(date, palette: palette)
-            Spacer(minLength: 8)
-            ForEach(cities) { city in
-                cityRow(city, date: date, palette: palette, size: compact ? citySize - 3 : citySize)
+        GeometryReader { panel in
+            ScrollView {
+                VStack(alignment: .leading, spacing: compact ? 4 : 6) {
+                    LocalClock(date: date, twelveHour: twelveHour, palette: palette,
+                               fontSize: (compact ? mainSize - 8 : mainSize) * (showSeconds ? 0.83 : 1),
+                               showSeconds: showSeconds)
+                    dateLabel(date, palette: palette)
+                    if cities.count > 4 {
+                        LazyVGrid(columns: [GridItem(.flexible(), spacing: 10),
+                                            GridItem(.flexible(), spacing: 10)],
+                                  alignment: .leading, spacing: compact ? 4 : 7) {
+                            ForEach(cities) { city in
+                                cityTile(city, date: date, palette: palette, size: compact ? citySize - 2 : citySize)
+                            }
+                        }
+                    } else {
+                        VStack(spacing: compact ? 4 : 8) {
+                            ForEach(cities) { city in
+                                cityRow(city, date: date, palette: palette, size: compact ? citySize - 3 : citySize)
+                            }
+                        }
+                    }
+                }
+                .frame(minHeight: panel.size.height, alignment: .center)
             }
-            Spacer(minLength: 0)
+            .scrollIndicators(.hidden)
         }
     }
 
+    private func cityMetadata(_ city: City, at date: Date) -> String {
+        let day = city.dayOffset(at: date)
+        var pieces: [String] = []
+        if showTimeDifference { pieces.append(city.timeDifferenceLabel(at: date)) }
+        if day != 0 { pieces.append(day > 0 ? "+\(day)d" : "\(day)d") }
+        return pieces.joined(separator: " · ")
+    }
+
+    private func phaseIcon(_ city: City, at date: Date, palette: DisplayPalette) -> some View {
+        let phase = city.solarPhase(at: date)
+        let symbol = phase == .day ? "sun.max.fill" : (phase == .twilight ? "sun.horizon.fill" : "moon.stars.fill")
+        return Image(systemName: symbol)
+            .font(.system(size: 11, weight: .medium))
+            .foregroundStyle(palette.muted)
+            .accessibilityLabel(phase.rawValue)
+    }
+
+    private func sunLabel(_ city: City, at date: Date, palette: DisplayPalette) -> some View {
+        let events = solarCache.events(for: city, at: date)
+        let label = events.compactLabel(for: city, twelveHour: twelveHour)
+        return Text(label)
+            .font(.system(size: 10, weight: .medium, design: .rounded))
+            .foregroundStyle(palette.muted)
+            .monospacedDigit().lineLimit(1).minimumScaleFactor(0.65)
+    }
+
     private func cityRow(_ city: City, date: Date, palette: DisplayPalette, size: CGFloat) -> some View {
-        let dayOffset = city.dayOffset(at: date)
-        let dayDescription = dayOffset > 0 ? "+\(dayOffset)d" : "\(dayOffset)d"
-        return HStack(spacing: 5) {
-            VStack(alignment: .leading, spacing: 1) {
-                Text(city.name)
-                    .font(.system(size: size * 0.69, weight: .medium))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.65)
-                if dayOffset != 0 {
-                    Text(dayDescription)
-                        .font(.system(size: 10, weight: .medium))
-                        .foregroundStyle(palette.muted)
+        let metadata = cityMetadata(city, at: date)
+        return VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 5) {
+                if showDaylightIndicators { phaseIcon(city, at: date, palette: palette) }
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(city.name)
+                        .font(.system(size: size * 0.69, weight: .medium))
+                        .lineLimit(1).minimumScaleFactor(0.65)
+                    if !metadata.isEmpty {
+                        Text(metadata)
+                            .font(.system(size: 10, weight: .medium))
+                            .foregroundStyle(palette.muted)
+                            .lineLimit(1).minimumScaleFactor(0.65)
+                    }
                 }
+                Spacer(minLength: 3)
+                Text(city.clock(at: date, twelveHour: twelveHour, showSeconds: showSeconds))
+                    .font(.system(size: size, weight: .medium, design: .rounded))
+                    .monospacedDigit().lineLimit(1).minimumScaleFactor(0.55)
+                    .layoutPriority(1)
             }
-            Spacer(minLength: 4)
-            Text(city.clock(at: date, twelveHour: twelveHour))
-                .font(.system(size: size, weight: .medium, design: .rounded))
-                .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.65)
-                .layoutPriority(1)
+            if showSunTimes { sunLabel(city, at: date, palette: palette) }
         }
+        .foregroundStyle(palette.ink)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func cityTile(_ city: City, date: Date, palette: DisplayPalette, size: CGFloat) -> some View {
+        let metadata = cityMetadata(city, at: date)
+        return VStack(alignment: .leading, spacing: 1) {
+            HStack(spacing: 3) {
+                if showDaylightIndicators { phaseIcon(city, at: date, palette: palette) }
+                Text(city.name)
+                    .font(.system(size: 12, weight: .medium))
+                    .lineLimit(1).minimumScaleFactor(0.7)
+            }
+            Text(city.clock(at: date, twelveHour: twelveHour, showSeconds: showSeconds))
+                .font(.system(size: size, weight: .semibold, design: .rounded))
+                .monospacedDigit().lineLimit(1).minimumScaleFactor(0.53)
+            if !metadata.isEmpty {
+                Text(metadata).font(.system(size: 10, weight: .medium))
+                    .foregroundStyle(palette.muted)
+                    .lineLimit(1).minimumScaleFactor(0.65)
+            }
+            if showSunTimes { sunLabel(city, at: date, palette: palette) }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .foregroundStyle(palette.ink)
         .accessibilityElement(children: .combine)
     }
@@ -236,12 +402,16 @@ struct BedsideClockView: View {
                 }
                 Section {
                     Toggle("12-hour time", isOn: $twelveHour)
+                    Toggle("Show seconds", isOn: $showSeconds)
+                    Toggle("City day/night indicators", isOn: $showDaylightIndicators)
+                    Toggle("Time differences", isOn: $showTimeDifference)
+                    Toggle("Sunrise and sunset", isOn: $showSunTimes)
                     Toggle("Keep screen awake", isOn: $keepAwake)
                     Toggle("Subtle pixel shift", isOn: $pixelShift)
                 } header: {
                     Text("Clock")
                 } footer: {
-                    Text("Pixel shift moves the foreground display a few points every five minutes. It does not prevent OLED wear. Intensity controls do not change hardware brightness.")
+                    Text("Sunrise ↑ and sunset ↓ are approximate times on each city’s local date. Time differences include daylight saving. Pixel shift does not prevent OLED wear; intensity does not change hardware brightness.")
                 }
                 Section("Landscape layout") {
                     Picker("Clock position", selection: $landscapeLayout) {
@@ -256,29 +426,21 @@ struct BedsideClockView: View {
                     Toggle("Coastline outlines", isOn: $showCoastlines)
                     Toggle("Map legend", isOn: $showLegend)
                 }
-                Section("Cities · up to four") {
-                    ForEach(City.catalog.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }) { city in
-                        let active = selected.contains(city.id)
-                        Button {
-                            var list = selected
-                            if active { list.removeAll { $0 == city.id } }
-                            else if list.count < 4 { list.append(city.id) }
-                            cityIDs = list.joined(separator: ",")
-                        } label: {
-                            HStack {
-                                Text(city.name).foregroundStyle(.primary)
-                                Spacer()
-                                if active { Image(systemName: "checkmark").foregroundStyle(DisplayPalette.night.ink) }
-                            }
+                Section("Cities") {
+                    NavigationLink {
+                        CitySelectionView(cityIDs: $cityIDs)
+                    } label: {
+                        HStack {
+                            Text("Manage world clocks")
+                            Spacer()
+                            Text("\(cities.count)/8").foregroundStyle(.secondary)
                         }
-                        .disabled(!active && selected.count >= 4)
-                        .accessibilityAddTraits(active ? .isSelected : [])
                     }
                 }
                 Section {
-                    Text("StandBy offers NightWorld Map, Daylight and Clocks. Edit each widget directly for its colour and intensity. Daylight supports optional city markers; Clocks supports city and time format choices. These settings apply only to the foreground app.")
+                    Text("StandBy offers NightWorld Map, Daylight and Clocks. Edit each widget directly for its colour and intensity. Daylight supports optional city markers; Clocks supports up to four cities when local time is hidden. Edit each widget’s automatic schedule independently. These settings apply only to the foreground app.")
                         .font(.footnote)
-                    Text("NightWorld v0.4.1").font(.footnote).foregroundStyle(.secondary)
+                    Text("NightWorld v0.5.0").font(.footnote).foregroundStyle(.secondary)
                 }
             }
             .navigationTitle("NightWorld")

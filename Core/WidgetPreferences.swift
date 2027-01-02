@@ -21,18 +21,27 @@ public extension City {
             return catalog.first { $0.id == id }
         }
     }
+
+    static func clockWidgetSelection(ids: [String], showLocalClock: Bool) -> [City] {
+        widgetSelection(ids: Array(ids.prefix(showLocalClock ? 3 : 4)))
+    }
 }
 
 /// Widget modes are intentionally separate from foreground app settings.
 public enum WidgetPaletteMode: String, CaseIterable, Sendable {
     case automatic, red, white, amber, cyan
 
-    /// Automatic uses device local time: white from 07:00 up to 19:00, red otherwise.
+    /// Automatic uses device local time, with configurable start hours (07:00–19:00 by default).
     /// WidgetKit may render snapshots later than requested.
-    public func resolved(at date: Date, calendar: Calendar = .current) -> WidgetPaletteMode {
+    public func resolved(at date: Date, dayStartHour: Int = 7, nightStartHour: Int = 19,
+                         calendar: Calendar = .current) -> WidgetPaletteMode {
         guard self == .automatic else { return self }
         let hour = calendar.component(.hour, from: date)
-        return (7..<19).contains(hour) ? .white : .red
+        let start = min(23, max(0, dayStartHour))
+        let end = min(23, max(0, nightStartHour))
+        guard start != end else { return .red }
+        let day = start < end ? (hour >= start && hour < end) : (hour >= start || hour < end)
+        return day ? .white : .red
     }
 }
 

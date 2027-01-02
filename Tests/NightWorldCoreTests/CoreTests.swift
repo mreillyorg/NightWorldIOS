@@ -167,4 +167,89 @@ final class CoreTests: XCTestCase {
             XCTAssertEqual(city.clock(at: july), summer)
         }
     }
+
+    func testClockSecondsAndTimeDifference() {
+        let brisbane = City.catalog.first { $0.id == "brisbane" }!
+        let melbourne = City.catalog.first { $0.id == "melbourne" }!
+        let mumbai = City.catalog.first { $0.id == "mumbai" }!
+        let january = date("2027-01-15T12:00:42Z")
+        let july = date("2027-07-15T12:00:42Z")
+        XCTAssertEqual(brisbane.clock(at: january, showSeconds: true), "22:00:42")
+        XCTAssertEqual(brisbane.clock(at: january, twelveHour: true, showSeconds: true), "10:00:42 PM")
+        XCTAssertEqual(melbourne.timeDifferenceLabel(at: january, relativeTo: brisbane.zone), "+1h")
+        XCTAssertEqual(melbourne.timeDifferenceLabel(at: july, relativeTo: brisbane.zone), "0h")
+        XCTAssertEqual(mumbai.timeDifferenceMinutes(at: january, relativeTo: brisbane.zone), -270)
+        XCTAssertEqual(mumbai.timeDifferenceLabel(at: january, relativeTo: brisbane.zone), "−4h30m")
+        XCTAssertEqual(brisbane.timeDifferenceLabel(at: january, relativeTo: mumbai.zone), "+4h30m")
+    }
+
+    func testSolarPhaseBoundaries() {
+        XCTAssertEqual(CitySolarPhase(altitude: 0), .day)
+        XCTAssertEqual(CitySolarPhase(altitude: -0.01), .twilight)
+        XCTAssertEqual(CitySolarPhase(altitude: -6), .twilight)
+        XCTAssertEqual(CitySolarPhase(altitude: -6.01), .night)
+    }
+
+    func testSunEventsUseCityLocalDateAndHorizon() throws {
+        let brisbane = City.catalog.first { $0.id == "brisbane" }!
+        let instant = date("2027-01-14T20:00:00Z") // January 15 in Brisbane
+        let events = DailySunEvents.calculate(for: instant, city: brisbane)
+        XCTAssertEqual(events.state, .normal)
+        let rise = try XCTUnwrap(events.sunrise)
+        let set = try XCTUnwrap(events.sunset)
+        XCTAssertLessThan(rise, set)
+        let referenceDay = brisbane.localCalendar.startOfDay(for: instant)
+        XCTAssertEqual(brisbane.localCalendar.startOfDay(for: rise), referenceDay)
+        XCTAssertEqual(brisbane.localCalendar.startOfDay(for: set), referenceDay)
+        XCTAssertEqual(SolarPosition(date: rise).altitude(latitude: brisbane.latitude, longitude: brisbane.longitude),
+                       -0.833, accuracy: 0.005)
+        XCTAssertEqual(SolarPosition(date: set).altitude(latitude: brisbane.latitude, longitude: brisbane.longitude),
+                       -0.833, accuracy: 0.005)
+        XCTAssertEqual(DailySunEvents.calculate(for: set, city: brisbane), events)
+        let riseHour = brisbane.localCalendar.component(.hour, from: rise)
+        let setHour = brisbane.localCalendar.component(.hour, from: set)
+        XCTAssertTrue((4...5).contains(riseHour))
+        XCTAssertTrue((18...19).contains(setHour))
+    }
+
+    func testPolarAndDSTSunEvents() throws {
+        let tromso = City(id: "tromso", name: "Tromsø", latitude: 69.65, longitude: 18.96, zoneID: "Europe/Oslo")
+        let summer = DailySunEvents.calculate(for: date("2027-06-21T12:00:00Z"), city: tromso)
+        let winter = DailySunEvents.calculate(for: date("2027-12-21T12:00:00Z"), city: tromso)
+        XCTAssertEqual(summer.state, .alwaysAbove)
+        XCTAssertNil(summer.sunrise)
+        XCTAssertNil(summer.sunset)
+        XCTAssertEqual(winter.state, .alwaysBelow)
+        XCTAssertNil(winter.sunrise)
+        XCTAssertNil(winter.sunset)
+        let denver = City.catalog.first { $0.id == "denver" }!
+        for (stamp, hours) in [("2027-03-14T12:00:00Z", 23), ("2027-11-07T12:00:00Z", 25)] {
+            let at = date(stamp)
+            let interval = try XCTUnwrap(denver.localCalendar.dateInterval(of: .day, for: at))
+            XCTAssertEqual(interval.duration, Double(hours * 3600))
+            let events = DailySunEvents.calculate(for: at, city: denver)
+            XCTAssertEqual(events.state, .normal)
+            XCTAssertTrue(interval.contains(try XCTUnwrap(events.sunrise)))
+            XCTAssertTrue(interval.contains(try XCTUnwrap(events.sunset)))
+        }
+    }
+
+    func testWidgetCustomScheduleAndFourthCity() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Australia/Brisbane")!
+        let at = date("2027-01-02T09:00:00Z") // 19:00 local
+        XCTAssertEqual(WidgetPaletteMode.automatic.resolved(at: at, dayStartHour: 18, nightStartHour: 6,
+                                                           calendar: calendar), .white)
+        XCTAssertEqual(WidgetPaletteMode.automatic.resolved(at: at, dayStartHour: 6, nightStartHour: 18,
+                                                           calendar: calendar), .red)
+        XCTAssertEqual(WidgetPaletteMode.automatic.resolved(at: at, dayStartHour: 19, nightStartHour: 19,
+                                                           calendar: calendar), .red)
+        XCTAssertEqual(WidgetPaletteMode.cyan.resolved(at: at, dayStartHour: 19, nightStartHour: 19,
+                                                      calendar: calendar), .cyan)
+        let ids = ["london", "new-york", "los-angeles", "brisbane"]
+        XCTAssertEqual(City.clockWidgetSelection(ids: ids, showLocalClock: true).map(\.id), Array(ids.prefix(3)))
+        XCTAssertEqual(City.clockWidgetSelection(ids: ids, showLocalClock: false).map(\.id), ids)
+        XCTAssertEqual(City.clockWidgetSelection(ids: ["london","london","none","tokyo"], showLocalClock: false).map(\.id),
+                       ["london","tokyo"])
+    }
 }

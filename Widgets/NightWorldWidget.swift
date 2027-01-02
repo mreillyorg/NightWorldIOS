@@ -8,11 +8,30 @@ enum WidgetAppearance: String, AppEnum {
 
     static var typeDisplayRepresentation: TypeDisplayRepresentation = "Colour"
     static var caseDisplayRepresentations: [WidgetAppearance: DisplayRepresentation] = [
-        .automatic: "Automatic (07:00–19:00)", .red: "Red",
+        .automatic: "Automatic (scheduled)", .red: "Red",
         .white: "White", .amber: "Amber", .cyan: "Cyan"
     ]
 
     var mode: WidgetPaletteMode { WidgetPaletteMode(rawValue: rawValue) ?? .automatic }
+}
+
+enum WidgetHour: String, AppEnum {
+    case h00, h01, h02, h03, h04, h05
+    case h06, h07, h08, h09, h10, h11
+    case h12, h13, h14, h15, h16, h17
+    case h18, h19, h20, h21, h22, h23
+
+    static var typeDisplayRepresentation: TypeDisplayRepresentation = "Local hour"
+    static var caseDisplayRepresentations: [WidgetHour: DisplayRepresentation] = [
+        .h00: "00:00", .h01: "01:00", .h02: "02:00", .h03: "03:00",
+        .h04: "04:00", .h05: "05:00", .h06: "06:00", .h07: "07:00",
+        .h08: "08:00", .h09: "09:00", .h10: "10:00", .h11: "11:00",
+        .h12: "12:00", .h13: "13:00", .h14: "14:00", .h15: "15:00",
+        .h16: "16:00", .h17: "17:00", .h18: "18:00", .h19: "19:00",
+        .h20: "20:00", .h21: "21:00", .h22: "22:00", .h23: "23:00"
+    ]
+
+    var hour: Int { Int(rawValue.dropFirst()) ?? 0 }
 }
 
 enum WidgetIntensity: String, AppEnum {
@@ -106,16 +125,39 @@ private struct WidgetCityRow: View {
     let palette: DisplayPalette
     var twelveHour = false
     var fontSize: CGFloat = 15
+    var showPhase = false
+    var showDifference = false
+
+    private var phase: CitySolarPhase { city.solarPhase(at: date) }
+    private var difference: String {
+        let offset = city.dayOffset(at: date)
+        let indicator = offset == 0 ? "" : (offset > 0 ? " · +\(offset)d" : " · \(offset)d")
+        return city.timeDifferenceLabel(at: date) + indicator
+    }
 
     var body: some View {
-        HStack(spacing: 4) {
-            Text(city.name)
-                .font(.system(size: fontSize * 0.86, weight: .medium, design: .rounded))
-                .lineLimit(1).minimumScaleFactor(0.7)
+        HStack(spacing: 3) {
+            if showPhase {
+                Image(systemName: phase == .day ? "sun.max.fill" : (phase == .twilight ? "sun.horizon.fill" : "moon.stars.fill"))
+                    .font(.system(size: max(8, fontSize * 0.65), weight: .medium))
+                    .foregroundStyle(palette.muted)
+                    .accessibilityLabel(phase.rawValue)
+            }
+            VStack(alignment: .leading, spacing: 1) {
+                Text(city.name)
+                    .font(.system(size: fontSize * 0.86, weight: .medium, design: .rounded))
+                    .lineLimit(1).minimumScaleFactor(0.65)
+                if showDifference {
+                    Text(difference)
+                        .font(.system(size: max(8, fontSize * 0.57), weight: .medium))
+                        .foregroundStyle(palette.muted)
+                        .lineLimit(1).minimumScaleFactor(0.7)
+                }
+            }
             Spacer(minLength: 2)
             Text(city.clock(at: date, twelveHour: twelveHour))
                 .font(.system(size: fontSize, weight: .semibold, design: .rounded))
-                .monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
+                .monospacedDigit().lineLimit(1).minimumScaleFactor(0.55)
                 .layoutPriority(1)
         }
         .foregroundStyle(palette.ink)
@@ -131,6 +173,10 @@ struct WorldWidgetIntent: WidgetConfigurationIntent {
 
     @Parameter(title: "Colour", default: .automatic)
     var appearance: WidgetAppearance
+    @Parameter(title: "Automatic day begins", default: .h07)
+    var dayStart: WidgetHour
+    @Parameter(title: "Automatic night begins", default: .h19)
+    var nightStart: WidgetHour
     @Parameter(title: "Clock intensity", default: .full)
     var clockIntensity: WidgetIntensity
     @Parameter(title: "Map intensity", default: .full)
@@ -153,7 +199,8 @@ struct WorldProvider: AppIntentTimelineProvider {
     }
 
     private func entry(at date: Date, configuration: WorldWidgetIntent) -> WorldEntry {
-        WorldEntry(date: date, appearance: configuration.appearance.mode,
+        WorldEntry(date: date, appearance: configuration.appearance.mode.resolved(at: date, dayStartHour: configuration.dayStart.hour,
+                                                                 nightStartHour: configuration.nightStart.hour),
                    clockIntensity: configuration.clockIntensity.opacity,
                    mapIntensity: configuration.mapIntensity.opacity,
                    showMarkers: configuration.showMarkers)
@@ -254,6 +301,10 @@ struct DaylightWidgetIntent: WidgetConfigurationIntent {
 
     @Parameter(title: "Colour", default: .automatic)
     var appearance: WidgetAppearance
+    @Parameter(title: "Automatic day begins", default: .h07)
+    var dayStart: WidgetHour
+    @Parameter(title: "Automatic night begins", default: .h19)
+    var nightStart: WidgetHour
     @Parameter(title: "Map intensity", default: .full)
     var intensity: WidgetIntensity
     @Parameter(title: "City markers", default: false)
@@ -290,7 +341,8 @@ struct DaylightProvider: AppIntentTimelineProvider {
     }
 
     private func entry(at date: Date, configuration: DaylightWidgetIntent) -> DaylightEntry {
-        DaylightEntry(date: date, appearance: configuration.appearance.mode,
+        DaylightEntry(date: date, appearance: configuration.appearance.mode.resolved(at: date, dayStartHour: configuration.dayStart.hour,
+                                                                 nightStartHour: configuration.nightStart.hour),
                       intensity: configuration.intensity.opacity,
                       markers: configuration.markers, showLegend: configuration.showLegend)
     }
@@ -359,7 +411,7 @@ struct NightWorldDaylightWidget: Widget {
 // adding only optional/defaulted appearance choices.
 struct ClockWidgetIntent: WidgetConfigurationIntent {
     static var title: LocalizedStringResource = "World clocks"
-    static var description = IntentDescription("Choose up to three cities, time format, colour and intensity.")
+    static var description = IntentDescription("Choose local time plus three cities, or four cities, with optional daylight and time differences.")
 
     @Parameter(title: "First city", default: .london)
     var firstCity: WidgetCity
@@ -367,15 +419,29 @@ struct ClockWidgetIntent: WidgetConfigurationIntent {
     var secondCity: WidgetCity
     @Parameter(title: "Third city", default: .losAngeles)
     var thirdCity: WidgetCity
+    @Parameter(title: "Show local clock", default: true)
+    var showLocalClock: Bool
+    @Parameter(title: "Fourth city (local clock hidden)", default: .brisbane)
+    var fourthCity: WidgetCity
     @Parameter(title: "12-hour time", default: false)
     var twelveHour: Bool
+    @Parameter(title: "City day/night indicators", default: true)
+    var showPhase: Bool
+    @Parameter(title: "Time differences", default: false)
+    var showDifference: Bool
     @Parameter(title: "Colour", default: .automatic)
     var appearance: WidgetAppearance
+    @Parameter(title: "Automatic day begins", default: .h07)
+    var dayStart: WidgetHour
+    @Parameter(title: "Automatic night begins", default: .h19)
+    var nightStart: WidgetHour
     @Parameter(title: "Clock intensity", default: .full)
     var intensity: WidgetIntensity
 
     var cities: [City] {
-        City.widgetSelection(ids: [firstCity.rawValue, secondCity.rawValue, thirdCity.rawValue])
+        City.clockWidgetSelection(ids: [firstCity.rawValue, secondCity.rawValue,
+                                        thirdCity.rawValue, fourthCity.rawValue],
+                                  showLocalClock: showLocalClock)
     }
 }
 
@@ -383,6 +449,9 @@ struct ClockEntry: TimelineEntry {
     let date: Date
     let cities: [City]
     let twelveHour: Bool
+    let showLocalClock: Bool
+    let showPhase: Bool
+    let showDifference: Bool
     let appearance: WidgetPaletteMode
     let intensity: Double
 }
@@ -390,12 +459,16 @@ struct ClockEntry: TimelineEntry {
 struct ClockProvider: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> ClockEntry {
         ClockEntry(date: .now, cities: Array(City.defaults.dropFirst()), twelveHour: false,
+                   showLocalClock: true, showPhase: true, showDifference: false,
                    appearance: .automatic, intensity: 1)
     }
 
     private func entry(at date: Date, configuration: ClockWidgetIntent) -> ClockEntry {
         ClockEntry(date: date, cities: configuration.cities, twelveHour: configuration.twelveHour,
-                   appearance: configuration.appearance.mode, intensity: configuration.intensity.opacity)
+                   showLocalClock: configuration.showLocalClock, showPhase: configuration.showPhase,
+                   showDifference: configuration.showDifference,
+                   appearance: configuration.appearance.mode.resolved(at: date, dayStartHour: configuration.dayStart.hour,
+                                                                 nightStartHour: configuration.nightStart.hour), intensity: configuration.intensity.opacity)
     }
 
     func snapshot(for configuration: ClockWidgetIntent, in context: Context) async -> ClockEntry {
@@ -420,25 +493,40 @@ struct ClockWidgetView: View {
     var body: some View {
         GeometryReader { geometry in
             let height = geometry.size.height
-            if family == .systemMedium {
-                HStack(spacing: 13) {
-                    localClock(size: min(48, max(32, height * 0.35)))
-                    if !entry.cities.isEmpty {
-                        rows(size: min(19, max(14, height * 0.15)))
+            Group {
+                if !entry.showLocalClock && entry.cities.isEmpty {
+                    Text("Choose cities in Edit Widget")
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundStyle(palette.muted)
+                        .multilineTextAlignment(.center)
+                } else if !entry.showLocalClock && family == .systemMedium {
+                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 12),
+                                        GridItem(.flexible(), spacing: 12)], spacing: 10) {
+                        ForEach(entry.cities) { city in
+                            cityRow(city, size: min(22, max(15, height * 0.16)))
+                        }
                     }
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else {
-                VStack(alignment: .leading, spacing: 4) {
-                    localClock(size: min(44, max(28, height * 0.30)))
-                    if !entry.cities.isEmpty {
-                        Spacer(minLength: 1)
-                        rows(size: min(17, max(12, height * 0.113)))
+                } else if family == .systemMedium {
+                    HStack(spacing: 13) {
+                        localClock(size: min(48, max(32, height * 0.35)))
+                        if !entry.cities.isEmpty {
+                            rows(size: min(19, max(13, height * (entry.showDifference ? 0.12 : 0.15))))
+                        }
                     }
+                } else if entry.showLocalClock {
+                    VStack(alignment: .leading, spacing: 3) {
+                        localClock(size: min(44, max(23, height * (entry.showDifference ? 0.24 : 0.30))))
+                        if !entry.cities.isEmpty {
+                            Spacer(minLength: 1)
+                            rows(size: min(17, max(10, height * (entry.showDifference ? 0.096 : 0.113))))
+                        }
+                    }
+                } else {
+                    rows(size: min(21, max(13, height * (entry.showDifference ? 0.13 : 0.17))))
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity,
-                       alignment: entry.cities.isEmpty ? .center : .topLeading)
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity,
+                   alignment: entry.showLocalClock && family == .systemSmall && !entry.cities.isEmpty ? .topLeading : .center)
         }
         .padding(9)
         .opacity(entry.intensity)
@@ -457,11 +545,16 @@ struct ClockWidgetView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    private func cityRow(_ city: City, size: CGFloat) -> some View {
+        WidgetCityRow(city: city, date: entry.date, palette: palette,
+                      twelveHour: entry.twelveHour, fontSize: size,
+                      showPhase: entry.showPhase, showDifference: entry.showDifference)
+    }
+
     private func rows(size: CGFloat) -> some View {
         VStack(spacing: 3) {
             ForEach(entry.cities) { city in
-                WidgetCityRow(city: city, date: entry.date, palette: palette,
-                              twelveHour: entry.twelveHour, fontSize: size)
+                cityRow(city, size: size)
             }
         }
         .frame(maxWidth: .infinity)
@@ -475,7 +568,7 @@ struct NightWorldClockWidget: Widget {
             ClockWidgetView(entry: entry)
         }
         .configurationDisplayName("NightWorld Clocks")
-        .description("Local time and up to three configurable cities.")
+        .description("Local time plus three cities, or four selected cities.")
         .supportedFamilies([.systemSmall, .systemMedium])
         .contentMarginsDisabled()
     }

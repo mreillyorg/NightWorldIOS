@@ -8,11 +8,11 @@ public struct City: Identifiable, Equatable, Sendable {
     public let zoneID: String
     public var zone: TimeZone { TimeZone(identifier: zoneID) ?? TimeZone(secondsFromGMT: 0)! }
 
-    public func clock(at date: Date, twelveHour: Bool = false) -> String {
+    public func clock(at date: Date, twelveHour: Bool = false, showSeconds: Bool = false) -> String {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.timeZone = zone
-        formatter.dateFormat = twelveHour ? "h:mm a" : "HH:mm"
+        formatter.dateFormat = twelveHour ? (showSeconds ? "h:mm:ss a" : "h:mm a") : (showSeconds ? "HH:mm:ss" : "HH:mm")
         return formatter.string(from: date)
     }
 

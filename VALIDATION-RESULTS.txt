@@ -1,5 +1,5 @@
 PASS Natural Earth polygons, bounds, closed rings, SHA-256
-PASS v0.4.1 project structure, widget kinds/intents, rendering configuration, signing config and version
+PASS v0.5.0 project structure, widget kinds/intents, rendering configuration, signing config and version
 PASS 20 unique app/widget cities, consistent labels and IDs, correct reference winter/summer offsets
 PASS OpenStep structure, target membership, extension embedding, scheme, plist, icon
 PASS reference 2025-03-20T09:01:00Z: declination 0.0027°, subsolar longitude 46.5997°
@@ -7,14 +7,19 @@ PASS reference 2025-06-21T02:42:00Z: declination 23.4385°, subsolar longitude 1
 PASS reference 2025-12-21T15:03:00Z: declination -23.4384°, subsolar longitude -46.1844°
 PASS Python reference subsolar longitude and DST sanity checks
 PASS Python interval reference: antimeridian, polar day/night, latitude/longitude sample grid
+PASS sunrise/sunset reference Brisbane 2027-01-15: 05:06 / 18:47
+PASS sunrise/sunset reference London 2027-01-15: 07:59 / 16:20
+PASS sunrise/sunset reference Melbourne 2027-01-15: 06:14 / 20:44
+PASS local-date sunrise/sunset references across 20 cities, polar day/night, and 23/25-hour DST days
+PASS time-offset reference: DST and fractional-hour time zones
 NOTE: Swift compilation, XCTest, iOS device and WidgetKit runtime remain unverified.
 test_config_is_never_overwritten (test_signing.SigningTests.test_config_is_never_overwritten) ... ok
 test_import_resolved_xcode_settings (test_signing.SigningTests.test_import_resolved_xcode_settings) ... ok
 test_validate_and_preserve_custom_widget_suffix (test_signing.SigningTests.test_validate_and_preserve_custom_widget_suffix) ... ok
 
 ----------------------------------------------------------------------
-Ran 3 tests in 0.006s
+Ran 3 tests in 0.003s
 
 OK
 
-PASS v0.4 local signing infrastructure, gitignore, map and solar data unchanged; checked project changes limited to version/build.
+PASS preserved signing setup, gitignore, existing city data, solar model, map data and scheme; deterministic project generation; local config preserved in throwaway checkout.

@@ -1,4 +1,4 @@
-# NightWorld v0.4.1 acceptance checklist
+# NightWorld v0.5.0 acceptance checklist
 
 The boxes below are for local testing, not completed test results.
 
@@ -10,9 +10,14 @@ The boxes below are for local testing, not completed test results.
 - [ ] Open the project and see both NightWorld and NightWorldWidgets targets.
 - [ ] Run `swift test` from the project root; all tests pass.
 - [ ] Compile the application scheme for an iPhone simulator with the embedded widget.
-- [ ] Run portrait and landscape. Check local clock, four city rows, map grid, coastline and night lighting.
+- [ ] Run portrait and landscape. Check local clock, up to eight city clocks, map grid, coastline and night lighting.
 - [ ] Toggle civil twilight, 12-hour time, city settings and reopen settings. Check persistence.
-- [ ] In landscape and portrait, check 0–4 selected cities, day offsets, long names and 12-hour times; no clipped text/controls.
+- [ ] Open Manage world clocks; search by name/timezone, add eight, try to add a ninth, remove a city, drag reorder using Edit. Confirm foreground list/grid and map follow selection/order and persist.
+- [ ] Test 5–8 clocks in both landscape clock positions, portrait and small screen sizes. Test with all metadata enabled, 12-hour time and seconds. Check scroll fallback and settings access.
+- [ ] Toggle seconds on/off; confirm only foreground clocks display seconds and time accuracy is correct.
+- [ ] Toggle day/night phase indicators, offset labels and sunrise/sunset independently. Compare each to known solar conditions and real time zones (Mumbai half-hour; Melbourne summer/winter).
+- [ ] Check sunrise/sunset local date for cities across the date line. Compare estimates with a trusted source; ensure event labels refresh with each city's local midnight.
+- [ ] In landscape and portrait, check 0–8 selected cities, day offsets, long names and 12-hour times; no clipped text/controls.
 - [ ] Set clock intensity to 100% and map intensity to 10%, then reverse them. Verify only the intended area changes; check both day and night profiles.
 - [ ] Check markers, coastline outlines, legend and civil twilight independently.
 - [ ] Select Manual Night, Daylight and Automatic. Set schedule hours around the current time and check the immediate result and transition at a boundary. Check a day interval spanning midnight and identical hours (night only).
@@ -29,6 +34,8 @@ The boxes below are for local testing, not completed test results.
 - [ ] Set up StandBy and verify the existing combined NightWorld Map is still available.
 - [ ] Add NightWorld Daylight to one stack and NightWorld Clocks to the other; inspect readability and tint in a dark room.
 - [ ] Edit Clocks and select three cities, 12-hour mode, None, and duplicate cities. Verify deduplication and per-widget settings persist after locking/rebooting.
+- [ ] Turn Show local clock off, select the fourth city, then turn local back on. Test four-city layouts with optional phase and difference labels in both widget sizes. Try all None with local hidden.
+- [ ] In each of Map, Daylight and Clocks, set automatic hours near current local time, a schedule crossing midnight and matching hours. Verify new parameters are independent per widget; watch OS refresh lag. Fixed colour modes ignore schedule.
 - [ ] Try all widgets on the Home Screen in both small and medium sizes. Check clipping, time and legend readability.
 - [ ] Verify changes to foreground app settings do not silently modify independently configured widgets.
 - [ ] For existing v0.3 Map/Daylight widgets, check Edit Widget appears; remove and re-add if necessary. Confirm Clocks retains prior city/time-format choices or reselect if reset.

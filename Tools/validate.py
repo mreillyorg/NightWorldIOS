@@ -74,7 +74,8 @@ for t in targets.values():
 assert paths_in(targets['NightWorld'],'PBXCopyFilesBuildPhase') == {'NightWorldWidgets.appex'}
 assert len(targets['NightWorld']['dependencies']) == 1
 assert 'Core/DisplayPreferences.swift' in paths_in(targets['NightWorld'], 'PBXSourcesBuildPhase')
-assert 'Core/WidgetPreferences.swift' in paths_in(targets['NightWorldWidgets'], 'PBXSourcesBuildPhase')
+for target in targets.values():
+    assert {'Core/CityDetails.swift','Core/WidgetPreferences.swift'} <= paths_in(target, 'PBXSourcesBuildPhase')
 def settings_for(obj):
     return {objects[k]['name']: objects[k] for k in objects[obj['buildConfigurationList']]['buildConfigurations']}
 project_configs = settings_for(root)
@@ -102,8 +103,8 @@ for mode in ('Debug', 'Release'):
         widget_id = resolve(widget_configs[mode]['buildSettings']['PRODUCT_BUNDLE_IDENTIFIER'])
         assert widget_id == app_id + suffix
     for config in (app_configs[mode], widget_configs[mode]):
-        assert config['buildSettings']['MARKETING_VERSION'] == '0.4.1'
-        assert config['buildSettings']['CURRENT_PROJECT_VERSION'] == '5'
+        assert config['buildSettings']['MARKETING_VERSION'] == '0.5.0'
+        assert config['buildSettings']['CURRENT_PROJECT_VERSION'] == '6'
 widget_text = (ROOT/'Widgets/NightWorldWidget.swift').read_text()
 assert '@main\nstruct NightWorldWidgets: WidgetBundle' in widget_text
 for kind in ['NightWorld.WorldMap','NightWorld.Daylight','NightWorld.Clocks']:
@@ -116,10 +117,20 @@ assert widget_text.count('@Environment(\\.widgetRenderingMode)') == 3
 assert widget_text.count('@Parameter(title: "Colour", default: .automatic)') == 3
 assert 'case automatic, red, white, amber, cyan' in widget_text
 assert 'case full, high, medium, low, minimum' in widget_text
-assert 'var fourthCity: WidgetCity' in widget_text
+assert widget_text.count('var fourthCity: WidgetCity') == 2
+assert widget_text.count('var dayStart: WidgetHour') == 3
+assert widget_text.count('var nightStart: WidgetHour') == 3
+assert widget_text.count('dayStartHour: configuration.dayStart.hour') == 3
+assert 'var showLocalClock: Bool' in widget_text
+assert 'var showPhase: Bool' in widget_text and 'var showDifference: Bool' in widget_text
+app_text = (ROOT/'App/NightWorldApp.swift').read_text()
+for key in ['showSeconds','showDaylightIndicators','showTimeDifference','showSunTimes']:
+    assert f'@AppStorage("{key}")' in app_text
+assert '.searchable(text: $search' in app_text and '.onMove { offsets, destination in' in app_text
+assert '.prefix(8)' in app_text and 'DailySunEvents.calculate' in app_text
 assert 'if renderingMode != .fullColor { return systemTint }' in widget_text
 assert 'highContrast: true, transparentBackground: true' in widget_text
-print('PASS v0.4.1 project structure, widget kinds/intents, rendering configuration, signing config and version')
+print('PASS v0.5.0 project structure, widget kinds/intents, rendering configuration, signing config and version')
 # Verify the shared city catalogue and WidgetCity enum remain in sync.
 city_text = (ROOT/'Core/City.swift').read_text()
 city_records = re.findall(r'\.init\(id: "([^"]+)", name: "([^"]+)", latitude: (-?[\d.]+), longitude: (-?[\d.]+), zoneID: "([^"]+)"\)', city_text)
@@ -225,4 +236,63 @@ for dec in (-23.44,0,23.44):
                 if abs(alt-threshold)>1e-4:
                     assert any(a<=lon<=b for a,b in ranges)==(alt>=threshold)
 print('PASS Python interval reference: antimeridian, polar day/night, latitude/longitude sample grid')
+# Independent numerical sunrise/sunset reference using a one-minute UTC grid
+# (different cadence to the Swift five-minute search). Local bounds honor DST.
+def sun_events(local_day, latitude, longitude, zone):
+    tz = ZoneInfo(zone)
+    start = dt.datetime.combine(local_day, dt.time.min, tzinfo=tz).astimezone(dt.timezone.utc)
+    end = dt.datetime.combine(local_day + dt.timedelta(days=1), dt.time.min, tzinfo=tz).astimezone(dt.timezone.utc)
+    def alt(at):
+        dec, lon = position(at)
+        p, de = map(math.radians, (latitude, dec))
+        dot = math.sin(p)*math.sin(de) + math.cos(p)*math.cos(de)*math.cos(math.radians(longitude-lon))
+        return math.degrees(math.asin(max(-1, min(1, dot))))
+    events = []
+    current = start
+    previous = alt(current) >= -.833
+    initial = previous
+    while current < end:
+        nxt = min(end, current + dt.timedelta(minutes=1))
+        above = alt(nxt) >= -.833
+        if above != previous:
+            low, high = current, nxt
+            for _ in range(15):
+                middle = low + (high-low)/2
+                if (alt(middle) >= -.833) == previous:
+                    low = middle
+                else:
+                    high = middle
+            result = low + (high-low)/2
+            if result < end:
+                events.append(('rise' if above else 'set', result.astimezone(tz)))
+        current, previous = nxt, above
+    return events, initial, end-start
+
+for city_id, name, lat, lon, zone in city_records:
+    for month in (1, 7):
+        day = dt.date(2027,month,15)
+        events, _, _ = sun_events(day, float(lat), float(lon), zone)
+        assert len(events)==2, (city_id, month, events)
+        assert {kind for kind, _ in events} == {'rise','set'}
+        assert all(event.date()==day for _,event in events)
+        rise = next(event for kind,event in events if kind=='rise')
+        set_ = next(event for kind,event in events if kind=='set')
+        assert rise < set_
+        if city_id in ('brisbane','london','melbourne') and month == 1:
+            print(f'PASS sunrise/sunset reference {name} {day}: {rise:%H:%M} / {set_:%H:%M}')
+for month, expected_above in [(6,True),(12,False)]:
+    events, initial, _ = sun_events(dt.date(2027,month,21),69.65,18.96,'Europe/Oslo')
+    assert not events and initial==expected_above
+for day, hours in [(dt.date(2027,3,14),23),(dt.date(2027,11,7),25)]:
+    events, _, span = sun_events(day,39.74,-104.99,'America/Denver')
+    assert len(events)==2 and span.total_seconds()==hours*3600
+    assert all(event.date()==day for _,event in events)
+print('PASS local-date sunrise/sunset references across 20 cities, polar day/night, and 23/25-hour DST days')
+
+def delta_minutes(remote, reference, at):
+    return int((at.astimezone(ZoneInfo(remote)).utcoffset()-at.astimezone(ZoneInfo(reference)).utcoffset()).total_seconds()/60)
+assert delta_minutes('Australia/Melbourne','Australia/Brisbane',d('2027-01-15T12:00:00Z'))==60
+assert delta_minutes('Australia/Melbourne','Australia/Brisbane',d('2027-07-15T12:00:00Z'))==0
+assert delta_minutes('Asia/Kolkata','Australia/Brisbane',d('2027-01-15T12:00:00Z'))==-270
+print('PASS time-offset reference: DST and fractional-hour time zones')
 print('NOTE: Swift compilation, XCTest, iOS device and WidgetKit runtime remain unverified.')

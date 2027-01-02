@@ -1,4 +1,13 @@
 # Changelog
+## 0.5.0 — 2027-01-02
+- Add searchable city manager and drag reordering; support up to eight foreground clocks with adaptive two-column landscape and scroll fallback.
+- Add optional solar phase indicators, DST-aware signed time differences and approximate local-date sunrise/sunset. Cache daily solar events per city.
+- Add optional seconds to the foreground local and remote clocks.
+- Add four configurable Clocks widget slots when local time is hidden, plus optional day/night and offset labels.
+- Add custom automatic day/night start hours to all three widgets, including intervals spanning midnight.
+- Retain previous city IDs, widget kinds, intent field names, local signing and geographic map data.
+- Add numerical reference checks and Swift tests for sunrise/sunset, polar and DST days, offsets, widget city count and custom schedules. Bump 0.5.0 / build 6.
+
 ## 0.4.1 — 2027-01-02
 - Add Melbourne, Athens, Rome, Miami, Denver, Chicago and San Diego to the shared city catalogue and all editable widget city/marker selections.
 - Keep existing Paris and Singapore entries and all existing city IDs/defaults. Catalogue now contains 20 cities.

@@ -30,6 +30,7 @@ widget = file('Widgets/NightWorldWidget.swift','sourcecode.swift')
 mapview = file('Shared/WorldMapView.swift','sourcecode.swift')
 solar = file('Core/SolarPosition.swift','sourcecode.swift')
 city = file('Core/City.swift','sourcecode.swift')
+city_details = file('Core/CityDetails.swift','sourcecode.swift')
 preferences = file('Core/DisplayPreferences.swift','sourcecode.swift')
 widget_preferences = file('Core/WidgetPreferences.swift','sourcecode.swift')
 land = file('Resources/land.json','text.json')
@@ -47,16 +48,16 @@ def product(name, kind):
 app_product = product('NightWorld.app','wrapper.application')
 widget_product = product('NightWorldWidgets.appex','wrapper.app-extension')
 products = add('products','PBXGroup',children=[app_product,widget_product],name='Products',sourceTree='<group>')
-main = add('main','PBXGroup',children=[app,widget,mapview,solar,city,preferences,widget_preferences,land,icon,plist,package,tests,readme,attribution,base_config,example_config,products],sourceTree='<group>')
+main = add('main','PBXGroup',children=[app,widget,mapview,solar,city,city_details,preferences,widget_preferences,land,icon,plist,package,tests,readme,attribution,base_config,example_config,products],sourceTree='<group>')
 
 def phase(target, label, isa, refs):
     files = [add(target+label+str(r),'PBXBuildFile',fileRef=r) for r in refs]
     return add(target+label,isa,buildActionMask=2147483647,files=files,runOnlyForDeploymentPostprocessing=0)
 
-app_sources = phase('app','sources','PBXSourcesBuildPhase',[app,mapview,solar,city,preferences])
+app_sources = phase('app','sources','PBXSourcesBuildPhase',[app,mapview,solar,city,city_details,preferences,widget_preferences])
 app_res = phase('app','resources','PBXResourcesBuildPhase',[land,icon])
 app_frameworks = phase('app','frameworks','PBXFrameworksBuildPhase',[])
-widget_sources = phase('widget','sources','PBXSourcesBuildPhase',[widget,mapview,solar,city,widget_preferences])
+widget_sources = phase('widget','sources','PBXSourcesBuildPhase',[widget,mapview,solar,city,city_details,widget_preferences])
 widget_res = phase('widget','resources','PBXResourcesBuildPhase',[land])
 widget_frameworks = phase('widget','frameworks','PBXFrameworksBuildPhase',[])
 embed_file = add('embed-file','PBXBuildFile',fileRef=widget_product,settings={'ATTRIBUTES':['RemoveHeadersOnCopy']})
@@ -77,7 +78,7 @@ def configs(name, common):
     return add(name+'configs','XCConfigurationList',buildConfigurations=refs,defaultConfigurationIsVisible=0,defaultConfigurationName='Release')
 
 project_configs = configs('project',dict(SDKROOT='iphoneos',IPHONEOS_DEPLOYMENT_TARGET='17.0',SWIFT_VERSION='5.0',CLANG_ENABLE_MODULES='YES',SWIFT_EMIT_LOC_STRINGS='YES',SUPPORTED_PLATFORMS='iphoneos iphonesimulator',TARGETED_DEVICE_FAMILY='1'))
-shared = dict(MARKETING_VERSION='0.4.1',CURRENT_PROJECT_VERSION='5',PRODUCT_NAME='$(TARGET_NAME)',ENABLE_PREVIEWS='YES')
+shared = dict(MARKETING_VERSION='0.5.0',CURRENT_PROJECT_VERSION='6',PRODUCT_NAME='$(TARGET_NAME)',ENABLE_PREVIEWS='YES')
 app_configs = configs('app',dict(shared,PRODUCT_BUNDLE_IDENTIFIER='$(NIGHTWORLD_BUNDLE_ID)',
     GENERATE_INFOPLIST_FILE='YES',INFOPLIST_KEY_CFBundleDisplayName='NightWorld',
     INFOPLIST_KEY_LSRequiresIPhoneOS='YES',INFOPLIST_KEY_UIApplicationSceneManifest_Generation='YES',
