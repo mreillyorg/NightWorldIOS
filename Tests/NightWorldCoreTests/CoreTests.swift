@@ -61,4 +61,35 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(l.dayOffset(at: january, relativeTo: b.zone), -1)
         XCTAssertTrue(City.catalog.allSatisfy { TimeZone(identifier: $0.zoneID) != nil })
     }
+
+    func testAutomaticDayNightProfile() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Australia/Brisbane")!
+        let morning = date("2027-01-01T21:00:00Z") // 07:00 AEST
+        let evening = date("2027-01-02T09:00:00Z") // 19:00 AEST
+        XCTAssertTrue(DisplayMode.automatic.usesDayPalette(at: morning, calendar: calendar))
+        XCTAssertFalse(DisplayMode.automatic.usesDayPalette(at: evening, calendar: calendar))
+        XCTAssertFalse(DisplayMode.automatic.usesDayPalette(at: morning.addingTimeInterval(-1), calendar: calendar))
+        XCTAssertTrue(DisplayMode.automatic.usesDayPalette(at: evening.addingTimeInterval(-1), calendar: calendar))
+        XCTAssertTrue(DisplayMode.day.usesDayPalette(at: evening, calendar: calendar))
+        XCTAssertFalse(DisplayMode.night.usesDayPalette(at: morning, calendar: calendar))
+        XCTAssertTrue(DisplayMode.isDay(hour: 23, dayStartHour: 20, nightStartHour: 6))
+        XCTAssertTrue(DisplayMode.isDay(hour: 4, dayStartHour: 20, nightStartHour: 6))
+        XCTAssertFalse(DisplayMode.isDay(hour: 6, dayStartHour: 20, nightStartHour: 6))
+        XCTAssertFalse(DisplayMode.isDay(hour: 12, dayStartHour: 20, nightStartHour: 6))
+        XCTAssertFalse(DisplayMode.isDay(hour: 7, dayStartHour: 7, nightStartHour: 7))
+    }
+
+    func testPixelShiftIsSmallAndPeriodic() {
+        let start = Date(timeIntervalSince1970: 0)
+        let initial = DisplayShift.at(start)
+        XCTAssertEqual(initial, DisplayShift.at(start.addingTimeInterval(299)))
+        XCTAssertNotEqual(initial, DisplayShift.at(start.addingTimeInterval(300)))
+        XCTAssertEqual(initial, DisplayShift.at(start.addingTimeInterval(9 * 300)))
+        for slot in -9...18 {
+            let shift = DisplayShift.at(start.addingTimeInterval(Double(slot * 300)))
+            XCTAssertLessThanOrEqual(abs(shift.x), 3)
+            XCTAssertLessThanOrEqual(abs(shift.y), 3)
+        }
+    }
 }

@@ -73,6 +73,23 @@ for t in targets.values():
     assert {'Core/City.swift','Core/SolarPosition.swift','Shared/WorldMapView.swift'} <= paths_in(t,'PBXSourcesBuildPhase')
 assert paths_in(targets['NightWorld'],'PBXCopyFilesBuildPhase') == {'NightWorldWidgets.appex'}
 assert len(targets['NightWorld']['dependencies']) == 1
+assert 'Core/DisplayPreferences.swift' in paths_in(targets['NightWorld'], 'PBXSourcesBuildPhase')
+def settings_for(obj):
+    return {objects[k]['name']: objects[k]['buildSettings']
+            for k in objects[obj['buildConfigurationList']]['buildConfigurations']}
+project_settings = settings_for(root)
+app_settings = settings_for(targets['NightWorld'])
+widget_settings = settings_for(targets['NightWorldWidgets'])
+for mode in ('Debug', 'Release'):
+    base = project_settings[mode]['NIGHTWORLD_BUNDLE_ID']
+    assert base == 'org.nightworld.local'
+    app_id = app_settings[mode]['PRODUCT_BUNDLE_IDENTIFIER'].replace('$(NIGHTWORLD_BUNDLE_ID)',base)
+    widget_id = widget_settings[mode]['PRODUCT_BUNDLE_IDENTIFIER'].replace('$(NIGHTWORLD_BUNDLE_ID)',base)
+    assert widget_id == app_id + '.widget'
+    for setting in (app_settings[mode], widget_settings[mode]):
+        assert setting['MARKETING_VERSION'] == '0.2.0'
+        assert setting['CURRENT_PROJECT_VERSION'] == '2'
+print('PASS v0.2 profile source membership, shared bundle ID and matching version/build numbers')
 scheme = ET.parse(ROOT/'NightWorld.xcodeproj/xcshareddata/xcschemes/NightWorld.xcscheme')
 assert all(e.attrib['BlueprintIdentifier'] in root['targets'] for e in scheme.iter('BuildableReference'))
 with (ROOT/'Widgets/Info.plist').open('rb') as f:
