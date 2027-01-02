@@ -1,0 +1,464 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+		CB11A8675FA03FF5D8052568 = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "sourcecode.swift";
+			path = "App/NightWorldApp.swift";
+			sourceTree = "<group>";
+		};
+		616EDD34FE2D0501DDCCF6B0 = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "sourcecode.swift";
+			path = "Widgets/NightWorldWidget.swift";
+			sourceTree = "<group>";
+		};
+		0B4CDDF32F454330D4061ED7 = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "sourcecode.swift";
+			path = "Shared/WorldMapView.swift";
+			sourceTree = "<group>";
+		};
+		AD782F71BD5AE5EEA9C84868 = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "sourcecode.swift";
+			path = "Core/SolarPosition.swift";
+			sourceTree = "<group>";
+		};
+		108C81D4BA53A887F6FF8D69 = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "sourcecode.swift";
+			path = "Core/City.swift";
+			sourceTree = "<group>";
+		};
+		FFE0B977580D656528B78C07 = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "text.json";
+			path = "Resources/land.json";
+			sourceTree = "<group>";
+		};
+		4AD441DFB1033D3B6CA64FBE = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "folder.assetcatalog";
+			path = "App/Assets.xcassets";
+			sourceTree = "<group>";
+		};
+		F73AD719F865151D5B19EACD = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "text.plist.xml";
+			path = "Widgets/Info.plist";
+			sourceTree = "<group>";
+		};
+		BA42E1472EB2BDE594C4A014 = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "sourcecode.swift";
+			path = "Package.swift";
+			sourceTree = "<group>";
+		};
+		7E836B5289B823D302E71F39 = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "sourcecode.swift";
+			path = "Tests/NightWorldCoreTests/CoreTests.swift";
+			sourceTree = "<group>";
+		};
+		42C59AF8A4BAE559BC5A5D5D = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "net.daringfireball.markdown";
+			path = "README.md";
+			sourceTree = "<group>";
+		};
+		455D61EE59D751D0681E4BAE = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "net.daringfireball.markdown";
+			path = "Resources/ATTRIBUTION.md";
+			sourceTree = "<group>";
+		};
+		9F6491F92BC3B3709355ED2D = {
+			isa = "PBXFileReference";
+			explicitFileType = "wrapper.application";
+			includeInIndex = 0;
+			path = "NightWorld.app";
+			sourceTree = "BUILT_PRODUCTS_DIR";
+		};
+		1491C29605F268921F10C0DB = {
+			isa = "PBXFileReference";
+			explicitFileType = "wrapper.app-extension";
+			includeInIndex = 0;
+			path = "NightWorldWidgets.appex";
+			sourceTree = "BUILT_PRODUCTS_DIR";
+		};
+		0A3E27B8CA818264D75C8D81 = {
+			isa = "PBXGroup";
+			children = (
+				9F6491F92BC3B3709355ED2D,
+				1491C29605F268921F10C0DB,
+			);
+			name = "Products";
+			sourceTree = "<group>";
+		};
+		0D6E4079E36703EBD37C0072 = {
+			isa = "PBXGroup";
+			children = (
+				CB11A8675FA03FF5D8052568,
+				616EDD34FE2D0501DDCCF6B0,
+				0B4CDDF32F454330D4061ED7,
+				AD782F71BD5AE5EEA9C84868,
+				108C81D4BA53A887F6FF8D69,
+				FFE0B977580D656528B78C07,
+				4AD441DFB1033D3B6CA64FBE,
+				F73AD719F865151D5B19EACD,
+				BA42E1472EB2BDE594C4A014,
+				7E836B5289B823D302E71F39,
+				42C59AF8A4BAE559BC5A5D5D,
+				455D61EE59D751D0681E4BAE,
+				0A3E27B8CA818264D75C8D81,
+			);
+			sourceTree = "<group>";
+		};
+		E4937E0970019983DA7848C3 = {
+			isa = "PBXBuildFile";
+			fileRef = CB11A8675FA03FF5D8052568;
+		};
+		9238F1042396BD8BBA3D49C9 = {
+			isa = "PBXBuildFile";
+			fileRef = 0B4CDDF32F454330D4061ED7;
+		};
+		FE913D69AD10BA877F47B57B = {
+			isa = "PBXBuildFile";
+			fileRef = AD782F71BD5AE5EEA9C84868;
+		};
+		B02DEBC548E1869BA9D3873E = {
+			isa = "PBXBuildFile";
+			fileRef = 108C81D4BA53A887F6FF8D69;
+		};
+		6BAB02B549A96CC50D0CA977 = {
+			isa = "PBXSourcesBuildPhase";
+			buildActionMask = 2147483647;
+			files = (
+				E4937E0970019983DA7848C3,
+				9238F1042396BD8BBA3D49C9,
+				FE913D69AD10BA877F47B57B,
+				B02DEBC548E1869BA9D3873E,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5823A080C419ABD65DEF03D0 = {
+			isa = "PBXBuildFile";
+			fileRef = FFE0B977580D656528B78C07;
+		};
+		C3A42F2C887E09507FACC1C0 = {
+			isa = "PBXBuildFile";
+			fileRef = 4AD441DFB1033D3B6CA64FBE;
+		};
+		DAB7151652C25D9B83C5FD83 = {
+			isa = "PBXResourcesBuildPhase";
+			buildActionMask = 2147483647;
+			files = (
+				5823A080C419ABD65DEF03D0,
+				C3A42F2C887E09507FACC1C0,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		093A8EEF16CCA81BE763994D = {
+			isa = "PBXFrameworksBuildPhase";
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		465EA6B56C2FDFB0EDCF049E = {
+			isa = "PBXBuildFile";
+			fileRef = 616EDD34FE2D0501DDCCF6B0;
+		};
+		36E4A17C5113197EB3599AAB = {
+			isa = "PBXBuildFile";
+			fileRef = 0B4CDDF32F454330D4061ED7;
+		};
+		8065ED1E7A1D355BE717ED4B = {
+			isa = "PBXBuildFile";
+			fileRef = AD782F71BD5AE5EEA9C84868;
+		};
+		1116A35F743596CCF6D3FB7F = {
+			isa = "PBXBuildFile";
+			fileRef = 108C81D4BA53A887F6FF8D69;
+		};
+		298BFCBB4EB10C217178601F = {
+			isa = "PBXSourcesBuildPhase";
+			buildActionMask = 2147483647;
+			files = (
+				465EA6B56C2FDFB0EDCF049E,
+				36E4A17C5113197EB3599AAB,
+				8065ED1E7A1D355BE717ED4B,
+				1116A35F743596CCF6D3FB7F,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		56AB29456BC471A60BBEA1E7 = {
+			isa = "PBXBuildFile";
+			fileRef = FFE0B977580D656528B78C07;
+		};
+		AF55B210F870493B344FE547 = {
+			isa = "PBXResourcesBuildPhase";
+			buildActionMask = 2147483647;
+			files = (
+				56AB29456BC471A60BBEA1E7,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		0C3C33457D195DA8CF59BE06 = {
+			isa = "PBXFrameworksBuildPhase";
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		825B86C761149A6ECD80A528 = {
+			isa = "PBXBuildFile";
+			fileRef = 1491C29605F268921F10C0DB;
+			settings = {
+				ATTRIBUTES = (
+					"RemoveHeadersOnCopy",
+				);
+			};
+		};
+		8A1EED22144C3F04485A69EE = {
+			isa = "PBXCopyFilesBuildPhase";
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				825B86C761149A6ECD80A528,
+			);
+			name = "Embed App Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1241936D4DD3AAD68FE7BFBD = {
+			isa = "PBXContainerItemProxy";
+			containerPortal = 244210E48437B6556980A702;
+			proxyType = 1;
+			remoteGlobalIDString = 2F8A7BAD25491C26655C51D8;
+			remoteInfo = "NightWorldWidgets";
+		};
+		F26350DAFE3F19AABFD69AC4 = {
+			isa = "PBXTargetDependency";
+			target = 2F8A7BAD25491C26655C51D8;
+			targetProxy = 1241936D4DD3AAD68FE7BFBD;
+		};
+		73EBF6644258C120893E685D = {
+			isa = "XCBuildConfiguration";
+			buildSettings = {
+				SDKROOT = "iphoneos";
+				IPHONEOS_DEPLOYMENT_TARGET = "17.0";
+				SWIFT_VERSION = "5.0";
+				CLANG_ENABLE_MODULES = "YES";
+				SWIFT_EMIT_LOC_STRINGS = "YES";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = "1";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				DEBUG_INFORMATION_FORMAT = "dwarf";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG";
+				ENABLE_TESTABILITY = "YES";
+			};
+			name = "Debug";
+		};
+		0B0C687DF8B6B8DC790B519C = {
+			isa = "XCBuildConfiguration";
+			buildSettings = {
+				SDKROOT = "iphoneos";
+				IPHONEOS_DEPLOYMENT_TARGET = "17.0";
+				SWIFT_VERSION = "5.0";
+				CLANG_ENABLE_MODULES = "YES";
+				SWIFT_EMIT_LOC_STRINGS = "YES";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = "1";
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+			};
+			name = "Release";
+		};
+		76F8DEC3DFE0BDB465198890 = {
+			isa = "XCConfigurationList";
+			buildConfigurations = (
+				73EBF6644258C120893E685D,
+				0B0C687DF8B6B8DC790B519C,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = "Release";
+		};
+		B00CCDD09424E369308D67FA = {
+			isa = "XCBuildConfiguration";
+			buildSettings = {
+				CODE_SIGN_STYLE = "Automatic";
+				DEVELOPMENT_TEAM = "";
+				MARKETING_VERSION = "0.1.0";
+				CURRENT_PROJECT_VERSION = "1";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				ENABLE_PREVIEWS = "YES";
+				PRODUCT_BUNDLE_IDENTIFIER = "org.nightworld.local";
+				GENERATE_INFOPLIST_FILE = "YES";
+				INFOPLIST_KEY_CFBundleDisplayName = "NightWorld";
+				INFOPLIST_KEY_LSRequiresIPhoneOS = "YES";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = "YES";
+				INFOPLIST_KEY_UILaunchScreen_Generation = "YES";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+			};
+			name = "Debug";
+		};
+		1B104479E55E37CF8A63CBDF = {
+			isa = "XCBuildConfiguration";
+			buildSettings = {
+				CODE_SIGN_STYLE = "Automatic";
+				DEVELOPMENT_TEAM = "";
+				MARKETING_VERSION = "0.1.0";
+				CURRENT_PROJECT_VERSION = "1";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				ENABLE_PREVIEWS = "YES";
+				PRODUCT_BUNDLE_IDENTIFIER = "org.nightworld.local";
+				GENERATE_INFOPLIST_FILE = "YES";
+				INFOPLIST_KEY_CFBundleDisplayName = "NightWorld";
+				INFOPLIST_KEY_LSRequiresIPhoneOS = "YES";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = "YES";
+				INFOPLIST_KEY_UILaunchScreen_Generation = "YES";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+			};
+			name = "Release";
+		};
+		06CB67C35A91E16DBD17B949 = {
+			isa = "XCConfigurationList";
+			buildConfigurations = (
+				B00CCDD09424E369308D67FA,
+				1B104479E55E37CF8A63CBDF,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = "Release";
+		};
+		9AD757328FBA0087E54990FE = {
+			isa = "XCBuildConfiguration";
+			buildSettings = {
+				CODE_SIGN_STYLE = "Automatic";
+				DEVELOPMENT_TEAM = "";
+				MARKETING_VERSION = "0.1.0";
+				CURRENT_PROJECT_VERSION = "1";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				ENABLE_PREVIEWS = "YES";
+				PRODUCT_BUNDLE_IDENTIFIER = "org.nightworld.local.widget";
+				GENERATE_INFOPLIST_FILE = "NO";
+				INFOPLIST_FILE = "Widgets/Info.plist";
+				APPLICATION_EXTENSION_API_ONLY = "YES";
+				SKIP_INSTALL = "YES";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+			};
+			name = "Debug";
+		};
+		D20A933185A2F18535D467E0 = {
+			isa = "XCBuildConfiguration";
+			buildSettings = {
+				CODE_SIGN_STYLE = "Automatic";
+				DEVELOPMENT_TEAM = "";
+				MARKETING_VERSION = "0.1.0";
+				CURRENT_PROJECT_VERSION = "1";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				ENABLE_PREVIEWS = "YES";
+				PRODUCT_BUNDLE_IDENTIFIER = "org.nightworld.local.widget";
+				GENERATE_INFOPLIST_FILE = "NO";
+				INFOPLIST_FILE = "Widgets/Info.plist";
+				APPLICATION_EXTENSION_API_ONLY = "YES";
+				SKIP_INSTALL = "YES";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+			};
+			name = "Release";
+		};
+		BD8AC1C6E818972B9977F090 = {
+			isa = "XCConfigurationList";
+			buildConfigurations = (
+				9AD757328FBA0087E54990FE,
+				D20A933185A2F18535D467E0,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = "Release";
+		};
+		C1E9827DB735CA9BAA54A540 = {
+			isa = "PBXNativeTarget";
+			buildConfigurationList = 06CB67C35A91E16DBD17B949;
+			buildPhases = (
+				6BAB02B549A96CC50D0CA977,
+				093A8EEF16CCA81BE763994D,
+				DAB7151652C25D9B83C5FD83,
+				8A1EED22144C3F04485A69EE,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				F26350DAFE3F19AABFD69AC4,
+			);
+			name = "NightWorld";
+			productName = "NightWorld";
+			productReference = 9F6491F92BC3B3709355ED2D;
+			productType = "com.apple.product-type.application";
+		};
+		2F8A7BAD25491C26655C51D8 = {
+			isa = "PBXNativeTarget";
+			buildConfigurationList = BD8AC1C6E818972B9977F090;
+			buildPhases = (
+				298BFCBB4EB10C217178601F,
+				0C3C33457D195DA8CF59BE06,
+				AF55B210F870493B344FE547,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "NightWorldWidgets";
+			productName = "NightWorldWidgets";
+			productReference = 1491C29605F268921F10C0DB;
+			productType = "com.apple.product-type.app-extension";
+		};
+		244210E48437B6556980A702 = {
+			isa = "PBXProject";
+			attributes = {
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				BuildIndependentTargetsInParallel = "YES";
+			};
+			buildConfigurationList = 76F8DEC3DFE0BDB465198890;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = "en";
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				"en",
+				"Base",
+			);
+			mainGroup = 0D6E4079E36703EBD37C0072;
+			productRefGroup = 0A3E27B8CA818264D75C8D81;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				C1E9827DB735CA9BAA54A540,
+				2F8A7BAD25491C26655C51D8,
+			);
+		};
+	};
+	rootObject = 244210E48437B6556980A702;
+}
