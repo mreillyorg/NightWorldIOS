@@ -1,0 +1,8 @@
+PASS Natural Earth polygons, bounds, closed rings, SHA-256
+PASS OpenStep structure, target membership, extension embedding, scheme, plist, icon
+PASS reference 2025-03-20T09:01:00Z: declination 0.0027°, subsolar longitude 46.5997°
+PASS reference 2025-06-21T02:42:00Z: declination 23.4385°, subsolar longitude 139.9476°
+PASS reference 2025-12-21T15:03:00Z: declination -23.4384°, subsolar longitude -46.1844°
+PASS Python reference subsolar longitude and DST sanity checks
+PASS Python interval reference: antimeridian, polar day/night, latitude/longitude sample grid
+NOTE: Swift compilation, XCTest, iOS device and WidgetKit runtime remain unverified.
